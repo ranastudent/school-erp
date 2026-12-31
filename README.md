@@ -13,6 +13,16 @@ The data, auth and business rules live in the backend API:
 - Tests: Vitest (`tests/unit`) + Playwright (`tests/e2e`) against a mock API (`tests/e2e/mock-api.mjs`).
   Run the same e2e suite against a real backend with `E2E_API_URL=http://localhost:4000 npm run test:e2e`.
 
+## AI support assistant (সহায়ক)
+
+A floating chat (`src/components/assistant/ChatWidget.tsx`) on the public site, later also in every dashboard.
+It posts to this app's own proxy `POST /api/assistant/{chat|inquiry|ticket|leave}` (`src/app/api/assistant/[action]/route.ts`),
+which adds the httpOnly session token server-side and forwards to the backend (`/api/assistant/chat` when signed in,
+`/api/assistant/public/chat` otherwise). Reply/card shapes: `src/lib/assistant.ts`. Forms in the chat (inquiry, ticket,
+leave) are only sent when the user presses the button.
+
+Live smoke tests: `npx playwright test -c playwright.live.config.ts` (env `LIVE_URL`, optional `LIVE_PASSWORD`).
+
 ## Workflow
 
 Push to `dev` → GitHub Actions (lint, typecheck, unit, build, e2e) → on success CI fast-forwards

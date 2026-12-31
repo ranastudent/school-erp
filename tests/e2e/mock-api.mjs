@@ -36,6 +36,28 @@ const DASH = {
   guardian: ["GUARDIAN", { children: [{ id: "c1", name: "তানভীর আহমেদ", className: "Class 9", section: "A", roll: 1 }, { id: "c2", name: "ফারিহা ইসলাম", className: "Class 9", section: "A", roll: 2 }] }],
 };
 
+function reply(text, topic, extra = {}) {
+  return { text, topic, engine: "rules", handover: false, cards: [], sources: [], suggestions: [], ...extra };
+}
+
+// Small keyword stand-in for the backend assistant.
+function assistantReply(message, s, studentId) {
+  const t = message.toLowerCase();
+  if (/ভর্তি|admission/.test(t))
+    return reply("৬ষ্ঠ থেকে ৯ম শ্রেণিতে সীমিত আসনে ভর্তি চলছে। আবেদন ফি ৫০০ টাকা।", "admission", {
+      cards: [{ type: "table", title: "ভর্তি বিজ্ঞপ্তি ২০২৭", rows: [["আবেদন ফি", "৫০০ টাকা"], ["আসন", "৬০"]] }],
+      sources: [{ label: "ভর্তি বিজ্ঞপ্তি ২০২৭" }],
+    });
+  if (/ছুটি কবে|holiday/.test(t))
+    return reply("সামনের ছুটি: শহীদ দিবস, ২১ ফেব্রুয়ারি ২০২৭।", "holidays", {
+      cards: [{ type: "list", title: "আসন্ন ছুটি", items: ["২১ ফেব্রুয়ারি ২০২৭ — শহীদ দিবস"] }],
+    });
+  return reply("এই প্রশ্নের উত্তর আমার কাছে নেই। আপনার প্রশ্নটি অফিসে পাঠিয়ে দিন।", "unknown", {
+    handover: true,
+    cards: [{ type: "inquiry_form", prefill: { subject: "ওয়েবসাইট থেকে প্রশ্ন", message } }],
+  });
+}
+
 function send(res, status, body) {
   res.writeHead(status, { "Content-Type": "application/json" });
   res.end(JSON.stringify(body));
@@ -71,6 +93,23 @@ http
         .setExpirationTime("8h")
         .sign(key);
       return send(res, 200, { token, expiresIn: 28800, user: { ...u, classTeacher: !!u.classTeacher, home: HOME[u.role] } });
+    }
+
+    // ---- AI support assistant (mirrors school-erp-backend /api/assistant) ----
+    if (url.pathname === "/api/assistant/public/chat" && req.method === "POST") {
+      const { message = "" } = JSON.parse(raw || "{}");
+      return send(res, 200, { reply: assistantReply(String(message), null) });
+    }
+    if (url.pathname === "/api/assistant/chat" && req.method === "POST") {
+      const s = await session(req);
+      if (!s) return send(res, 401, { error: "unauthenticated" });
+      const { message = "", studentId } = JSON.parse(raw || "{}");
+      return send(res, 200, { reply: assistantReply(String(message), s, studentId) });
+    }
+    if (url.pathname === "/api/public/inquiries" && req.method === "POST") {
+      const b = JSON.parse(raw || "{}");
+      if (!b.name || !/^[0-9+\-\s]{6,20}$/.test(b.phone ?? "") || !b.message) return send(res, 400, { error: "invalid_input" });
+      return send(res, 201, { inquiry: { id: "inq1", createdAt: new Date().toISOString() } });
     }
 
     const m = url.pathname.match(/^\/api\/dashboard\/(\w+)$/);

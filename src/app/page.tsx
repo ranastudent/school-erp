@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
+import { ChatWidget } from "@/components/assistant/ChatWidget";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,10 @@ export default async function Home() {
           শিক্ষক, ক্লাস, ফলাফল ও ভর্তি সংক্রান্ত সব তথ্য এক জায়গায়।
         </p>
       </section>
+      <ChatWidget
+        greeting={`আসসালামু আলাইকুম! আমি ${name}-এর সহায়ক। ভর্তি, বেতন, ছুটি, পরীক্ষা, নোটিশ বা যোগাযোগ নিয়ে জিজ্ঞেস করুন।`}
+        suggestions={["ভর্তির তথ্য", "মাসিক বেতন কত?", "পরবর্তী ছুটি কবে?", "যোগাযোগের ঠিকানা"]}
+      />
     </main>
   );
 }
