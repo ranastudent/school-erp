@@ -17,19 +17,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: erp
-          POSTGRES_PASSWORD: erp
-          POSTGRES_DB: erp_test
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U erp"
-          --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://erp:erp@localhost:5432/erp_test
       AUTH_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
       SEED_DEMO_PASSWORD: ci-demo-password
       CI: "true"
@@ -40,8 +28,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Migrate and seed test database
-        run: npx prisma migrate deploy && npm run db:seed
       - run: npm run lint
       - run: npm run typecheck
       - name: Unit tests
@@ -49,7 +35,7 @@ jobs:
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
-      - name: End-to-end tests
+      - name: End-to-end tests (against tests/e2e/mock-api.mjs)
         run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

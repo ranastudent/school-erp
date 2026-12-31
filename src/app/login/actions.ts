@@ -3,10 +3,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
-import { audit, checkPassword } from "@/lib/auth";
+import { api, ApiError } from "@/lib/api";
 import { ROLE_HOME, canOpenPath, type AppRole } from "@/lib/rbac";
-import { SESSION_COOKIE, sessionCookieOptions, signSession } from "@/lib/session";
+import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 
 const schema = z.object({
   username: z.string().trim().min(1).max(64),
@@ -16,6 +15,8 @@ const schema = z.object({
 
 export type LoginState = { error?: string };
 
+type LoginResponse = { token: string; user: { role: AppRole } };
+
 export async function login(_prev: LoginState, form: FormData): Promise<LoginState> {
   const parsed = schema.safeParse({
     username: form.get("username"),
@@ -24,23 +25,19 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   });
   if (!parsed.success) return { error: "ইউজারনেম ও পাসওয়ার্ড দিন" };
 
-  const user = await prisma.user.findUnique({
-    where: { username: parsed.data.username },
-    include: { teacher: { include: { classTeacherOf: { select: { id: true } } } } },
-  });
-  const ok = user && user.isActive && (await checkPassword(parsed.data.password, user.passwordHash));
-  if (!user || !ok) return { error: "ইউজারনেম বা পাসওয়ার্ড ভুল" };
+  let res: LoginResponse;
+  try {
+    res = await api<LoginResponse>("/api/auth/login", {
+      method: "POST",
+      body: { username: parsed.data.username, password: parsed.data.password },
+    });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) return { error: "ইউজারনেম বা পাসওয়ার্ড ভুল" };
+    return { error: "সার্ভারে সংযোগ করা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন" };
+  }
 
-  const role = user.role as AppRole;
-  const token = await signSession({
-    uid: user.id,
-    role,
-    name: user.name,
-    classTeacher: (user.teacher?.classTeacherOf.length ?? 0) > 0,
-  });
-  (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions);
-  await audit(user.id, "auth.login");
-
+  (await cookies()).set(SESSION_COOKIE, res.token, sessionCookieOptions);
+  const role = res.user.role;
   const next = parsed.data.next;
   const safeNext = next && next.startsWith("/dashboard") && canOpenPath(role, next) ? next : null;
   redirect(safeNext ?? ROLE_HOME[role]);

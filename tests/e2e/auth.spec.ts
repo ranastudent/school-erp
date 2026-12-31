@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const PWD = process.env.SEED_DEMO_PASSWORD ?? "";
+const PWD = process.env.SEED_DEMO_PASSWORD ?? "e2e-password";
 
 async function login(page: Page, username: string, password = PWD) {
   await page.goto("/login");
@@ -14,10 +14,10 @@ test("public home page loads without login", async ({ page }) => {
   await expect(page.getByRole("link", { name: "ERP লগইন" })).toBeVisible();
 });
 
-test("health endpoint reports database up", async ({ request }) => {
+test("health endpoint reports backend status", async ({ request }) => {
   const r = await request.get("/api/health");
   expect(r.ok()).toBeTruthy();
-  expect((await r.json()).db).toBe("up");
+  expect((await r.json()).backend.db).toBe("up");
 });
 
 test("dashboard requires login", async ({ page }) => {
@@ -67,4 +67,9 @@ test("logout ends the session", async ({ page }) => {
   await expect(page).toHaveURL(/\/login/);
   await page.goto("/dashboard/student");
   await expect(page).toHaveURL(/\/login/);
+});
+
+test("guardian sees both children from the API", async ({ page }) => {
+  await login(page, "guardian1");
+  await expect(page.getByTestId("children")).toContainText("ফারিহা ইসলাম");
 });

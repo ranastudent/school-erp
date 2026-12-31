@@ -1,21 +1,17 @@
-import { prisma } from "@/lib/db";
-import { requireRole } from "@/lib/auth";
+import { apiGet, requireRole } from "@/lib/auth";
+import type { HeadmasterDashboard } from "@/lib/types";
 import { Card, PageTitle, Stat } from "@/components/ui";
 
 export default async function HeadmasterHome() {
   await requireRole("HEADMASTER");
-  const [students, teachers, sections] = await Promise.all([
-    prisma.student.count(),
-    prisma.teacher.findMany({ include: { user: true, classTeacherOf: { include: { schoolClass: true } } } }),
-    prisma.section.count(),
-  ]);
+  const d = await apiGet<HeadmasterDashboard>("/api/dashboard/headmaster");
   return (
     <>
       <PageTitle sub="পুরো প্রতিষ্ঠানের সারসংক্ষেপ ও অনুমোদন">প্রধান শিক্ষক ড্যাশবোর্ড</PageTitle>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-        <Stat label="শিক্ষার্থী" value={students} />
-        <Stat label="শিক্ষক" value={teachers.length} />
-        <Stat label="সেকশন" value={sections} />
+        <Stat label="শিক্ষার্থী" value={d.students} />
+        <Stat label="শিক্ষক" value={d.teachers.length} />
+        <Stat label="সেকশন" value={d.sections} />
       </div>
       <div className="mt-6">
         <Card title="শিক্ষকমণ্ডলী">
@@ -24,12 +20,12 @@ export default async function HeadmasterHome() {
               <tr><th className="py-1">নাম</th><th>পদবি</th><th>যোগ্যতা</th><th>ক্লাস টিচার</th></tr>
             </thead>
             <tbody>
-              {teachers.map((t) => (
+              {d.teachers.map((t) => (
                 <tr key={t.id} className="border-t">
-                  <td className="py-2">{t.user.name}</td>
+                  <td className="py-2">{t.name}</td>
                   <td>{t.designation}</td>
                   <td>{t.qualification}</td>
-                  <td>{t.classTeacherOf.map((s) => `${s.schoolClass.name}-${s.name}`).join(", ") || "—"}</td>
+                  <td>{t.classTeacherOf.join(", ") || "—"}</td>
                 </tr>
               ))}
             </tbody>

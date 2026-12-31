@@ -1,23 +1,19 @@
-// Server-only auth helpers (Node runtime).
+// Server-only auth helpers. The backend issues the JWT; the frontend keeps it in
+// an httpOnly cookie, verifies it with the shared AUTH_SECRET for routing, and
+// forwards it to the API as a bearer token.
 import "server-only";
-import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { prisma } from "./db";
-import { can, type AppRole, type Permission } from "./rbac";
+import { api, ApiError } from "./api";
+import type { AppRole } from "./rbac";
 import { SESSION_COOKIE, verifySession, type SessionPayload } from "./session";
 
-export async function hashPassword(plain: string): Promise<string> {
-  return bcrypt.hash(plain, 10);
-}
-
-export async function checkPassword(plain: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(plain, hash);
+export async function getToken(): Promise<string | undefined> {
+  return (await cookies()).get(SESSION_COOKIE)?.value;
 }
 
 export async function getSession(): Promise<SessionPayload | null> {
-  const store = await cookies();
-  return verifySession(store.get(SESSION_COOKIE)?.value);
+  return verifySession(await getToken());
 }
 
 /** Use at the top of a server page/action. Redirects when not allowed. */
@@ -28,21 +24,12 @@ export async function requireRole(...roles: AppRole[]): Promise<SessionPayload> 
   return s;
 }
 
-export async function requirePermission(p: Permission): Promise<SessionPayload> {
-  const s = await getSession();
-  if (!s) redirect("/login");
-  if (!can(s.role, p, s.classTeacher)) redirect("/dashboard");
-  return s;
-}
-
-export async function audit(
-  userId: string | null,
-  action: string,
-  entity?: string,
-  entityId?: string,
-  detail?: Record<string, unknown>,
-) {
-  await prisma.auditLog.create({
-    data: { userId, action, entity, entityId, detail: detail as object | undefined },
-  });
+/** Authenticated GET against the API; sends the user to /login if the API says the token is bad. */
+export async function apiGet<T>(path: string): Promise<T> {
+  try {
+    return await api<T>(path, { token: await getToken() });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) redirect("/login");
+    throw e;
+  }
 }
