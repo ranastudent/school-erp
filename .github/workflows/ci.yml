@@ -71,7 +71,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Fails (on purpose) if main has commits dev lacks: only fast-forwards.
+      # Note: GitHub refuses GITHUB_TOKEN pushes that change files under
+      # .github/workflows. For such commits, push the green SHA to main by hand.
       - name: Fast-forward main to the tested commit
         run: |
-          git fetch origin main
+          git fetch origin main || echo "main does not exist yet"
           git push origin "${GITHUB_SHA}:refs/heads/main"

@@ -2,7 +2,7 @@
 
 ## Branches and delivery
 - Commit and push ONLY to `dev`. CI promotes a passing commit to `main`; Render auto-deploys `main`.
-- Never push to `main` yourself, never force-push.
+- Never push to `main` yourself, never force-push. One exception: a commit that changes `.github/workflows/*` cannot be promoted by CI (GitHub blocks it); after its CI run is green, push that exact SHA: `git push origin <sha>:main`.
 - One roadmap phase (README "Roadmap") = one or more commits on `dev`. A phase is done only when:
   1. `npm run lint && npm run typecheck && npm test && npm run build` pass locally,
   2. new behaviour has unit tests (pure logic in `src/lib/*`) and Playwright tests (`tests/e2e/*.spec.ts`),
