@@ -1,0 +1,30 @@
+import Link from "next/link";
+import { prisma } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const institution = await prisma.institution.findFirst().catch(() => null);
+  return (
+    <main className="min-h-screen bg-white">
+      <header className="border-b">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+          <span className="text-lg font-semibold text-slate-900">
+            {institution?.nameBn ?? institution?.name ?? "আদর্শ উচ্চ বিদ্যালয়"}
+          </span>
+          <Link href="/login" className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
+            ERP লগইন
+          </Link>
+        </div>
+      </header>
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <h1 className="text-4xl font-bold text-slate-900">
+          {institution?.nameBn ?? "আদর্শ উচ্চ বিদ্যালয়"}-এ স্বাগতম
+        </h1>
+        <p className="mt-4 max-w-2xl text-lg text-slate-600">
+          শিক্ষক, ক্লাস, ফলাফল ও ভর্তি সংক্রান্ত সব তথ্য এক জায়গায়।
+        </p>
+      </section>
+    </main>
+  );
+}
