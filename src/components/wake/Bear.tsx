@@ -1,7 +1,7 @@
 // Cartoon bear: asleep next to a ringing alarm clock, or standing up and waving.
 export function Bear({ awake }: { awake: boolean }) {
   return (
-    <svg viewBox="0 0 320 220" role="img" aria-label={awake ? "ভাল্লুক জেগে উঠে দাঁড়িয়েছে" : "ভাল্লুক ঘুমাচ্ছে, পাশে অ্যালার্ম বাজছে"} className="h-auto w-full max-w-md">
+    <svg viewBox="0 0 320 220" role="img" aria-label={awake ? "The bear is awake and standing up" : "A bear sleeping next to a ringing alarm clock"} className="h-auto w-full max-w-md">
       {/* ground */}
       <ellipse cx="160" cy="200" rx="150" ry="12" fill="#d9f99d" />
 

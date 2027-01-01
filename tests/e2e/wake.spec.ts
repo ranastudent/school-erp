@@ -10,11 +10,11 @@ test.describe("wake screen for the sleeping free API", () => {
     await request.get(`${MOCK}/__sleep?ms=5000`);
     await page.goto("/");
     await expect(page).toHaveURL(/\/wake\?next=%2F$/);
-    await expect(page.getByRole("img", { name: /ভাল্লুক ঘুমাচ্ছে/ })).toBeVisible();
-    await expect(page.getByTestId("wake-title")).toHaveText("সার্ভার ঘুম থেকে জাগছে…");
-    await expect(page.getByText("Render-এর ফ্রি সার্ভিসে চলে")).toBeVisible();
-    await expect(page.getByTestId("wake-timer")).not.toHaveText("০:০০");
-    await expect(page.getByRole("img", { name: /জেগে উঠে দাঁড়িয়েছে/ })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("img", { name: /bear sleeping/ })).toBeVisible();
+    await expect(page.getByTestId("wake-title")).toHaveText("The server is waking up…");
+    await expect(page.getByText("free plan, which puts the server to sleep")).toBeVisible();
+    await expect(page.getByTestId("wake-timer")).not.toHaveText("0:00");
+    await expect(page.getByRole("img", { name: /awake and standing/ })).toBeVisible({ timeout: 20_000 });
     await expect(page).toHaveURL(/\/$/, { timeout: 10_000 });
     await expect(page.getByRole("link", { name: "ERP লগইন" })).toBeVisible();
   });
