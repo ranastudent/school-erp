@@ -74,12 +74,12 @@ test("switching the video language keeps the place in the tour", async ({ page }
     v.muted = true;
     v.load();
     await new Promise((ok) => v.addEventListener("loadedmetadata", ok, { once: true }));
-    v.currentTime = 60; // inside the "ask the assistant" part
+    v.currentTime = 30; // inside the "light and dark mode" step
   });
   await page.getByRole("button", { name: "🔊 English" }).click();
-  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(60.3);
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(31.5);
   const at = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
-  expect(at).toBeCloseTo(60.44, 0);
+  expect(at).toBeCloseTo(32.18, 0);
 });
 
 test("in English the video starts in English", async ({ page, context }) => {

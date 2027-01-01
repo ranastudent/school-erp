@@ -94,7 +94,7 @@ The frontend holds no data and no business rules. It shows what the API returns 
   sends the question to the office.
 - 🌗 **Light and dark theme**: switch with ☀️/🌙; the choice is remembered, and with no choice it follows the device.
 - 🔤 **Bangla and English**: switch with **বাং | EN**. Every page, the assistant's answers and the video change language.
-- 🎬 **Video tour**: a 1.8-minute guided tour with a Bangla or English voice-over; switching keeps the place in the video.
+- 🎬 **Video tour**: a detailed 2½-minute step-by-step tour with captions and a Bangla or English voice-over; switching keeps the place in the video.
 - 📱 **Android app**: the same site as a phone app, with an offline retry page and back-button support.
 
 ### After login (role-based)
@@ -428,10 +428,22 @@ Data from the API (names, notices) is shown as stored.
 <summary><b>How-to-use video</b></summary>
 
 `public/videos/tutorial-bn.mp4` and `tutorial-en.mp4` (posters `tutorial-<lang>-poster.jpg`) are screen recordings of
-the live site with the demo accounts. In each, the site, the captions and the voice-over (Gemini text-to-speech) are in
-that language. The player starts in the site's language and switches with **🔊 বাংলা | 🔊 English**, resuming at the
-same moment using the segment start times in `src/lib/tutorial.ts`. Re-record both (and update those times) when the
-main screens change.
+the live site with the demo accounts (about 2½ minutes, 15 captioned steps). In each, the site, the captions and the
+voice-over (Microsoft neural voices through `edge-tts`) are in that language. The player starts in the site's language
+and switches with **🔊 বাংলা | 🔊 English**, resuming at the same moment using the segment start times in
+`src/lib/tutorial.ts`.
+
+Re-record both when the main screens change:
+
+```bash
+pip install edge-tts           # voice-over
+npx playwright install chromium
+FFMPEG=/path/to/ffmpeg node scripts/video/record-tutorial.mjs bn
+FFMPEG=/path/to/ffmpeg node scripts/video/record-tutorial.mjs en
+```
+
+Each run prints the segment start times; copy them into `src/lib/tutorial.ts` (and the times in
+`tests/unit/tutorial.test.ts`). Scenes, captions and narration live in the script.
 </details>
 
 ## 👤 Author
