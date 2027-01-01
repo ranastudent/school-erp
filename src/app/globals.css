@@ -24,3 +24,22 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ---- wake screen (sleeping bear) ---- */
+@keyframes wake-ring { 0%, 100% { transform: rotate(0) } 10% { transform: rotate(-14deg) } 20% { transform: rotate(12deg) } 30% { transform: rotate(-10deg) } 40% { transform: rotate(8deg) } 50% { transform: rotate(0) } }
+@keyframes wake-blink { 0%, 100% { opacity: 1 } 50% { opacity: 0.1 } }
+@keyframes wake-breathe { 0%, 100% { transform: scaleY(1) } 50% { transform: scaleY(1.04) } }
+@keyframes wake-z { 0% { opacity: 0; transform: translate(0, 8px) } 30% { opacity: 1 } 100% { opacity: 0; transform: translate(10px, -14px) } }
+@keyframes wake-pop { 0% { opacity: 0; transform: translateY(30px) scale(0.9) } 60% { transform: translateY(-6px) scale(1.03) } 100% { opacity: 1; transform: none } }
+@keyframes wake-wave { 0%, 100% { transform: rotate(0) } 50% { transform: rotate(-22deg) } }
+.wake-ring { animation: wake-ring 0.9s ease-in-out infinite; }
+.wake-blink { animation: wake-blink 0.45s linear infinite; }
+.wake-breathe { animation: wake-breathe 2.6s ease-in-out infinite; }
+.wake-z { animation: wake-z 2.4s ease-out infinite; }
+.wake-z2 { animation-delay: 0.8s; }
+.wake-z3 { animation-delay: 1.6s; }
+.wake-pop { animation: wake-pop 0.7s ease-out both; transform-box: fill-box; transform-origin: bottom; }
+.wake-wave { animation: wake-wave 0.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .wake-ring, .wake-blink, .wake-breathe, .wake-z, .wake-pop, .wake-wave { animation: none; }
+}

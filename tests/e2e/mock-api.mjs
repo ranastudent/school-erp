@@ -18,6 +18,7 @@ const USERS = {
   student1: { id: "u-s1", name: "তানভীর আহমেদ", role: "STUDENT" },
   guardian1: { id: "u-g1", name: "আবুল কালাম", role: "GUARDIAN" },
 };
+let sleepUntil = 0;
 const DEMO_PASSWORD = "demo1234";
 const DEMO_USERS = {
   "demo.student": { id: "u-ds", name: "রাহিম হাসান", role: "STUDENT" },
@@ -116,7 +117,15 @@ http
     let raw = "";
     for await (const c of req) raw += c;
 
+    // Test hook: pretend the free API is asleep for a while (GET /__sleep?ms=4000).
+    if (url.pathname === "/__sleep") {
+      sleepUntil = Date.now() + Number(url.searchParams.get("ms") ?? 4000);
+      return send(res, 200, { ok: true });
+    }
+    if (Date.now() < sleepUntil && (url.pathname === "/api/health" || url.pathname === "/api/assistant/status"))
+      return send(res, 503, { error: "waking_up" });
     if (url.pathname === "/api/health") return send(res, 200, { ok: true, db: "up", version: "mock" });
+    if (url.pathname === "/api/assistant/status") return send(res, 200, { engine: "rules" });
     if (url.pathname === "/api/public/institution")
       return send(res, 200, { institution: { name: "Adarsha High School", nameBn: "আদর্শ উচ্চ বিদ্যালয়" } });
 

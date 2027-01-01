@@ -37,6 +37,15 @@ password, a one-click "ঢুকুন" button each (`src/app/login/DemoAccounts
 Demo sessions carry `demo: true` and show a banner in the dashboard; the backend blocks risky writes for them
 (`demo_read_only`).
 
+## Wake screen (free Render API)
+
+The free API sleeps after ~15 idle minutes. `src/middleware.ts` checks it (1.5 s) on `/`, `/login` and `/dashboard/*`
+unless the `erp_awake` cookie (10 min, refreshed on every page) says it answered recently. If it is asleep the visitor
+goes to `/wake?next=<page>`: a sleeping cartoon bear with a ringing alarm clock, a running timer ("about 1 minute") and
+the reason. `src/components/wake/WakeScreen.tsx` polls `GET /api/wake` (pings `/api/health` and the AI assistant's
+`/api/assistant/status`); when both answer the bear stands up and waves and the visitor is taken to the page with a
+client-side navigation — no reload. The e2e mock has a `/__sleep?ms=` hook to test it.
+
 ## Workflow
 
 Push to `dev` → GitHub Actions (lint, typecheck, unit, build, e2e) → on success CI fast-forwards
