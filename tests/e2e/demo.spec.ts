@@ -57,3 +57,34 @@ test("home page has the how-to-use video", async ({ page, request }) => {
   expect(r.headers()["content-type"]).toBe("video/mp4");
   expect((await r.body()).subarray(4, 8).toString()).toBe("ftyp"); // an MP4 file
 });
+
+test("language switch turns the site into English and back", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "ERP লগইন" })).toBeVisible();
+  await page.getByRole("button", { name: "EN" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome to Adarsha High School" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByRole("link", { name: "ERP sign in" }).click();
+  await expect(page.getByRole("heading", { name: "ERP sign in" })).toBeVisible();
+  await page.getByRole("button", { name: "বাং" }).click();
+  await expect(page.getByRole("heading", { name: "ERP লগইন" })).toBeVisible();
+});
+
+test("theme switch goes dark, is remembered, and goes back to light", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(html).not.toHaveClass(/dark/);
+  await page.getByTestId("theme-toggle").click();
+  await expect(html).toHaveClass(/dark/);
+  await page.reload();
+  await expect(html).toHaveClass(/dark/);
+  await page.getByTestId("theme-toggle").click();
+  await expect(html).not.toHaveClass(/dark/);
+});
+
+test("with no choice saved, the theme follows the device", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/login");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});

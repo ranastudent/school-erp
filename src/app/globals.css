@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
+/* Dark theme = the "dark" class on <html> (set before paint, see app/layout.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --surface: #ffffff;
 }
 
 @theme inline {
@@ -12,11 +16,50 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Night palette: the slate scale is turned around (light text on deep navy), tinted
+   backgrounds become dark tints, and accent text is lifted so it stays readable. */
+.dark {
+  color-scheme: dark;
+  --background: #0b1220;
+  --foreground: #e2e8f0;
+  --surface: #121b2e;
+  --color-slate-50: #0b1220;
+  --color-slate-100: #1a2540;
+  --color-slate-200: #2a3856;
+  --color-slate-300: #3d4d6e;
+  --color-slate-400: #6b7a99;
+  --color-slate-500: #94a3bd;
+  --color-slate-600: #aab6cc;
+  --color-slate-700: #c8d2e3;
+  --color-slate-800: #dde4ef;
+  --color-slate-900: #f1f5fb;
+  --color-amber-50: #33270b;
+  --color-green-50: #0d2a1c;
+  --color-red-50: #35151a;
+  --color-blue-50: #14254a;
+  --color-sky-100: #10203f;
+}
+.dark .bg-white { background-color: var(--surface); }
+.dark .to-white { --tw-gradient-to: var(--background); }
+.dark .text-blue-700 { color: #7fb2ff; }
+.dark .hover\:text-slate-800:hover { color: #f1f5fb; }
+.dark .text-green-700 { color: #5ee29a; }
+.dark .text-green-800, .dark .text-green-900 { color: #b5f5d0; }
+.dark .text-amber-700 { color: #f7c454; }
+.dark .text-amber-900 { color: #fde7a6; }
+.dark .text-red-600 { color: #ff8a8a; }
+.dark .hover\:bg-blue-50:hover { background-color: #1a2f5c; }
+.dark .shadow-sm, .dark .shadow, .dark .shadow-lg, .dark .shadow-2xl { --tw-shadow-color: rgb(0 0 0 / 0.5); }
+
+@layer base {
+  /* Plain `border` follows the text colour; in the dark keep lines subtle. */
+  .dark *, .dark ::before, .dark ::after { border-color: #26324d; }
+  .dark input, .dark textarea, .dark select { background-color: #0e1628; }
+}
+
+/* Smooth colour change only while switching theme (not on every hover). */
+.theme-anim, .theme-anim * {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, fill 0.35s ease !important;
 }
 
 body {

@@ -1,23 +1,26 @@
 import { apiGet, requireRole } from "@/lib/auth";
 import type { HeadmasterDashboard } from "@/lib/types";
 import { Card, PageTitle, Stat } from "@/components/ui";
+import { getT } from "@/lib/i18n-server";
 
 export default async function HeadmasterHome() {
   await requireRole("HEADMASTER");
+  const { t } = await getT();
+  const h = t.dash.headmaster;
   const d = await apiGet<HeadmasterDashboard>("/api/dashboard/headmaster");
   return (
     <>
-      <PageTitle sub="পুরো প্রতিষ্ঠানের সারসংক্ষেপ ও অনুমোদন">প্রধান শিক্ষক ড্যাশবোর্ড</PageTitle>
+      <PageTitle sub={h.sub}>{h.title}</PageTitle>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-        <Stat label="শিক্ষার্থী" value={d.students} />
-        <Stat label="শিক্ষক" value={d.teachers.length} />
-        <Stat label="সেকশন" value={d.sections} />
+        <Stat label={h.students} value={d.students} />
+        <Stat label={h.teachers} value={d.teachers.length} />
+        <Stat label={h.sections} value={d.sections} />
       </div>
       <div className="mt-6">
-        <Card title="শিক্ষকমণ্ডলী">
+        <Card title={h.staff}>
           <table className="w-full text-sm">
             <thead className="text-left text-slate-500">
-              <tr><th className="py-1">নাম</th><th>পদবি</th><th>যোগ্যতা</th><th>ক্লাস টিচার</th></tr>
+              <tr><th className="py-1">{h.name}</th><th>{h.designation}</th><th>{h.qualification}</th><th>{h.classTeacher}</th></tr>
             </thead>
             <tbody>
               {d.teachers.map((t) => (

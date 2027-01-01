@@ -46,6 +46,14 @@ the reason. `src/components/wake/WakeScreen.tsx` polls `GET /api/wake` (pings `/
 `/api/assistant/status`); when both answer the bear stands up and waves and the visitor is taken to the page with a
 client-side navigation — no reload. The e2e mock has a `/__sleep?ms=` hook to test it.
 
+## Language and theme
+
+Every page has a বাং / EN switch and a light / dark switch (`src/components/prefs/Prefs.tsx`), remembered in the
+`erp_lang` and `erp_theme` cookies. All UI text lives in `src/lib/i18n.ts` (Bangla default, English typed to the same
+shape, so a missing translation fails the typecheck). Data from the API — names, notices, the assistant's answers —
+is shown as the API sends it. Dark mode is the `dark` class on `<html>`, set before the first paint; with no saved
+choice it follows the device. `globals.css` remaps the slate palette for the night theme.
+
 ## How-to-use video
 
 The home page shows `public/videos/tutorial.mp4` (poster `tutorial-poster.jpg`): a ~1.5 min screen recording of the

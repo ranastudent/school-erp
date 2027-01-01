@@ -39,5 +39,5 @@ export type GuardianDashboard = {
 export type DemoAccounts = {
   enabled: boolean;
   password: string | null;
-  accounts: { username: string; role: string; label: string; note: string }[];
+  accounts: { username: string; role: AppRole; label: string; note: string }[];
 };

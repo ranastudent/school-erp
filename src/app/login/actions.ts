@@ -6,6 +6,7 @@ import { z } from "zod";
 import { api, ApiError } from "@/lib/api";
 import { ROLE_HOME, canOpenPath, type AppRole } from "@/lib/rbac";
 import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
+import { getT } from "@/lib/i18n-server";
 
 const schema = z.object({
   username: z.string().trim().min(1).max(64),
@@ -18,12 +19,13 @@ export type LoginState = { error?: string };
 type LoginResponse = { token: string; user: { role: AppRole } };
 
 export async function login(_prev: LoginState, form: FormData): Promise<LoginState> {
+  const { t } = await getT();
   const parsed = schema.safeParse({
     username: form.get("username"),
     password: form.get("password"),
     next: form.get("next") || undefined,
   });
-  if (!parsed.success) return { error: "ইউজারনেম ও পাসওয়ার্ড দিন" };
+  if (!parsed.success) return { error: t.login.errRequired };
 
   let res: LoginResponse;
   try {
@@ -32,8 +34,8 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
       body: { username: parsed.data.username, password: parsed.data.password },
     });
   } catch (e) {
-    if (e instanceof ApiError && e.status === 401) return { error: "ইউজারনেম বা পাসওয়ার্ড ভুল" };
-    return { error: "সার্ভারে সংযোগ করা যাচ্ছে না, একটু পরে আবার চেষ্টা করুন" };
+    if (e instanceof ApiError && e.status === 401) return { error: t.login.errWrong };
+    return { error: t.login.errServer };
   }
 
   (await cookies()).set(SESSION_COOKIE, res.token, sessionCookieOptions);

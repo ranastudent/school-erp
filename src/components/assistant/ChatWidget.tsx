@@ -3,15 +3,9 @@
 // Floating support chat. Talks only to /api/assistant/* on this site (server proxy).
 import { useEffect, useRef, useState } from "react";
 import { historyFor, type AssistantCard, type AssistantReply, type ChatMessage } from "@/lib/assistant";
+import { useT } from "@/components/prefs/I18nProvider";
 
 type Child = { id: string; name: string };
-
-const ERRORS: Record<string, string> = {
-  too_many_requests: "অনেক বেশি প্রশ্ন পাঠানো হয়েছে, কয়েক মিনিট পর আবার চেষ্টা করুন।",
-  backend_unreachable: "সার্ভার এখন জেগে উঠছে, একটু পরে আবার পাঠান।",
-  unauthenticated: "আবার লগইন করুন।",
-  demo_read_only: "ডেমো অ্যাকাউন্টে এই কাজটি বন্ধ রাখা হয়েছে।",
-};
 
 async function post(action: string, body: unknown) {
   const r = await fetch(`/api/assistant/${action}`, {
@@ -32,6 +26,8 @@ export function ChatWidget({
   suggestions: string[];
   kids?: Child[];
 }) {
+  const t = useT();
+  const c = t.chat;
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
@@ -57,7 +53,7 @@ export function ChatWidget({
       setMessages([...next, { role: "assistant", text: reply.text, reply }]);
     } else {
       const code = (r.data as { error?: string }).error ?? "";
-      setMessages([...next, { role: "assistant", text: ERRORS[code] ?? "দুঃখিত, এখন উত্তর দেওয়া যাচ্ছে না। একটু পরে চেষ্টা করুন।" }]);
+      setMessages([...next, { role: "assistant", text: c.errors[code] ?? c.errDefault }]);
     }
   }
 
@@ -67,32 +63,32 @@ export function ChatWidget({
     <>
       <button
         type="button"
-        aria-label={open ? "সহায়তা চ্যাট বন্ধ করুন" : "সহায়তা চ্যাট খুলুন"}
+        aria-label={open ? c.closeChat : c.open}
         onClick={() => setOpen(!open)}
-        className="fixed bottom-5 right-5 z-40 rounded-full bg-blue-700 px-5 py-3 text-sm font-medium text-white shadow-lg hover:bg-blue-800"
+        className="fixed bottom-5 right-5 z-40 rounded-full bg-blue-700 px-5 py-3 text-sm font-medium text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-800"
       >
-        {open ? "✕ বন্ধ" : "💬 সহায়তা"}
+        {open ? c.closeText : c.openText}
       </button>
       {open && (
         <section
           role="dialog"
-          aria-label="সহায়তা চ্যাট"
+          aria-label={c.dialog}
           className="fixed bottom-20 right-5 z-40 flex h-[32rem] max-h-[80vh] w-[22rem] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl border bg-white text-slate-900 shadow-2xl"
         >
           <header className="border-b bg-blue-700 px-4 py-3 text-white">
-            <div className="font-semibold">সহায়ক</div>
-            <div className="text-xs text-blue-100">স্কুলের তথ্য থেকে উত্তর দেয়; না জানলে অফিসে পাঠায়</div>
+            <div className="font-semibold">{c.title}</div>
+            <div className="text-xs text-blue-100">{c.subtitle}</div>
           </header>
           {kids && kids.length > 1 && (
             <label className="flex items-center gap-2 border-b px-4 py-2 text-xs text-slate-600">
-              সন্তান
+              {c.child}
               <select
-                aria-label="কোন সন্তানের তথ্য"
+                aria-label={c.whichChild}
                 value={studentId}
                 onChange={(e) => setStudentId(e.target.value)}
                 className="rounded border px-2 py-1"
               >
-                <option value="">সবাই</option>
+                <option value="">{c.all}</option>
                 {kids.map((k) => (
                   <option key={k.id} value={k.id}>
                     {k.name}
@@ -108,11 +104,11 @@ export function ChatWidget({
                 <Bubble role={m.role}>{m.text}</Bubble>
                 {m.reply?.cards.map((c, j) => <CardView key={j} card={c} />)}
                 {m.reply && m.reply.sources.length > 0 && (
-                  <p className="mt-1 text-xs text-slate-500">উৎস: {m.reply.sources.map((s) => s.label).join(", ")}</p>
+                  <p className="mt-1 text-xs text-slate-500">{c.sources}{m.reply.sources.map((s) => s.label).join(", ")}</p>
                 )}
               </div>
             ))}
-            {busy && <p className="text-xs text-slate-500">লিখছে…</p>}
+            {busy && <p className="text-xs text-slate-500">{c.typing}</p>}
             <div ref={end} />
           </div>
           {lastSuggestions.length > 0 && (
@@ -132,18 +128,18 @@ export function ChatWidget({
             }}
           >
             <label htmlFor="assistant-input" className="sr-only">
-              আপনার প্রশ্ন
+              {c.inputLabel}
             </label>
             <input
               id="assistant-input"
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={1000}
-              placeholder="প্রশ্ন লিখুন…"
+              placeholder={c.placeholder}
               className="flex-1 rounded-md border px-3 py-2 text-sm"
             />
             <button disabled={busy || !text.trim()} className="rounded-md bg-blue-700 px-3 py-2 text-sm text-white disabled:opacity-50">
-              পাঠান
+              {c.send}
             </button>
           </form>
         </section>
@@ -218,10 +214,11 @@ const input = "w-full rounded border px-2 py-1 text-xs";
 function InquiryForm({ prefill }: { prefill: { subject: string; message: string } }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
-  if (state === "sent") return <Done>আপনার প্রশ্ন অফিসে পাঠানো হয়েছে। শীঘ্রই যোগাযোগ করা হবে।</Done>;
+  const q = useT().chat.inquiry;
+  if (state === "sent") return <Done>{q.sent}</Done>;
   return (
     <form
-      aria-label="অফিসে প্রশ্ন পাঠান"
+      aria-label={q.form}
       className="mt-2 space-y-2 rounded-md border p-3"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -236,16 +233,16 @@ function InquiryForm({ prefill }: { prefill: { subject: string; message: string 
         if (r.ok) setState("sent");
         else {
           setState("error");
-          setError("নাম, সঠিক ফোন নম্বর ও প্রশ্ন দিন।");
+          setError(q.error);
         }
       }}
     >
-      <input name="name" aria-label="আপনার নাম" placeholder="আপনার নাম" required minLength={2} className={input} />
-      <input name="phone" aria-label="ফোন নম্বর" placeholder="ফোন নম্বর" required className={input} />
-      <textarea name="message" aria-label="প্রশ্ন" defaultValue={prefill.message} required minLength={5} className={input} />
+      <input name="name" aria-label={q.name} placeholder={q.name} required minLength={2} className={input} />
+      <input name="phone" aria-label={q.phone} placeholder={q.phone} required className={input} />
+      <textarea name="message" aria-label={q.question} defaultValue={prefill.message} required minLength={5} className={input} />
       {state === "error" && <p className="text-xs text-red-600">{error}</p>}
       <button disabled={state === "sending"} className="rounded bg-blue-700 px-3 py-1 text-xs text-white">
-        অফিসে পাঠান
+        {q.submit}
       </button>
     </form>
   );
@@ -253,10 +250,11 @@ function InquiryForm({ prefill }: { prefill: { subject: string; message: string 
 
 function TicketForm({ prefill }: { prefill: { subject: string; message: string; studentId?: string; category: string } }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  if (state === "sent") return <Done>আপনার প্রশ্ন পাঠানো হয়েছে। উত্তর এলে &quot;সহায়তা&quot; পাতায় দেখতে পাবেন।</Done>;
+  const tc = useT().chat;
+  if (state === "sent") return <Done>{tc.ticket.sent}</Done>;
   return (
     <form
-      aria-label="শিক্ষক বা অফিসকে জিজ্ঞেস করুন"
+      aria-label={tc.ticket.form}
       className="mt-2 space-y-2 rounded-md border p-3"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -271,10 +269,10 @@ function TicketForm({ prefill }: { prefill: { subject: string; message: string; 
         setState(r.ok ? "sent" : "error");
       }}
     >
-      <textarea name="message" aria-label="প্রশ্ন" defaultValue={prefill.message} required minLength={3} className={input} />
-      {state === "error" && <p className="text-xs text-red-600">পাঠানো যায়নি, আবার চেষ্টা করুন।</p>}
+      <textarea name="message" aria-label={tc.inquiry.question} defaultValue={prefill.message} required minLength={3} className={input} />
+      {state === "error" && <p className="text-xs text-red-600">{tc.ticket.error}</p>}
       <button disabled={state === "sending"} className="rounded bg-blue-700 px-3 py-1 text-xs text-white">
-        প্রশ্ন পাঠান
+        {tc.ticket.submit}
       </button>
     </form>
   );
@@ -283,10 +281,11 @@ function TicketForm({ prefill }: { prefill: { subject: string; message: string; 
 function LeaveForm({ prefill }: { prefill: { fromDate: string; toDate: string; studentId?: string; reason: string } }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
-  if (state === "sent") return <Done>ছুটির আবেদন জমা হয়েছে। অনুমোদন হলে জানতে পারবেন।</Done>;
+  const l = useT().chat.leave;
+  if (state === "sent") return <Done>{l.sent}</Done>;
   return (
     <form
-      aria-label="ছুটির আবেদন"
+      aria-label={l.form}
       className="mt-2 space-y-2 rounded-md border p-3"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -302,25 +301,26 @@ function LeaveForm({ prefill }: { prefill: { fromDate: string; toDate: string; s
         if (r.ok) setState("sent");
         else {
           const code = (r.data as { error?: string }).error;
-          setError(code === "overlapping_leave" ? "এই তারিখে আগেই আবেদন আছে।" : code === "invalid_range" ? "তারিখ ঠিক করুন।" : "জমা দেওয়া যায়নি।");
+          setError(code === "overlapping_leave" ? l.overlap : code === "invalid_range" ? l.range : l.failed);
           setState("error");
         }
       }}
     >
-      <select name="type" aria-label="ছুটির ধরন" defaultValue="SICK" className={input}>
-        <option value="SICK">অসুস্থতা</option>
-        <option value="CASUAL">নৈমিত্তিক</option>
-        <option value="FAMILY">পারিবারিক</option>
-        <option value="OTHER">অন্যান্য</option>
+      <select name="type" aria-label={l.type} defaultValue="SICK" className={input}>
+        {(["SICK", "CASUAL", "FAMILY", "OTHER"] as const).map((k) => (
+          <option key={k} value={k}>
+            {l.types[k]}
+          </option>
+        ))}
       </select>
       <div className="flex gap-2">
-        <input type="date" name="fromDate" aria-label="শুরুর তারিখ" defaultValue={prefill.fromDate} required className={input} />
-        <input type="date" name="toDate" aria-label="শেষ তারিখ" defaultValue={prefill.toDate} required className={input} />
+        <input type="date" name="fromDate" aria-label={l.from} defaultValue={prefill.fromDate} required className={input} />
+        <input type="date" name="toDate" aria-label={l.to} defaultValue={prefill.toDate} required className={input} />
       </div>
-      <textarea name="reason" aria-label="কারণ" defaultValue={prefill.reason} required minLength={3} className={input} />
+      <textarea name="reason" aria-label={l.reason} defaultValue={prefill.reason} required minLength={3} className={input} />
       {state === "error" && <p className="text-xs text-red-600">{error}</p>}
       <button disabled={state === "sending"} className="rounded bg-blue-700 px-3 py-1 text-xs text-white">
-        আবেদন জমা দিন
+        {l.submit}
       </button>
     </form>
   );

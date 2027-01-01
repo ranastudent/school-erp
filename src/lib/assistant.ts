@@ -36,20 +36,6 @@ export type SupportTicket = {
   createdAt: string;
 };
 
-export const TICKET_STATUS_BN: Record<SupportTicket["status"], string> = {
-  OPEN: "অপেক্ষমাণ",
-  ANSWERED: "উত্তর দেওয়া হয়েছে",
-  CLOSED: "বন্ধ",
-};
-
-export const TICKET_CATEGORY_BN: Record<SupportTicket["category"], string> = {
-  GENERAL: "সাধারণ",
-  FEES: "ফি",
-  ACADEMIC: "পড়াশোনা ও ফলাফল",
-  ATTENDANCE: "হাজিরা",
-  LEAVE: "ছুটি",
-};
-
 export type InboxTicket = SupportTicket & {
   askedBy: { name: string; role: string };
   student: string | null;

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { I18nProvider } from "@/components/prefs/I18nProvider";
+import { THEME_COOKIE } from "@/lib/i18n";
+import { getT, getTheme } from "@/lib/i18n-server";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,22 +15,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "আদর্শ উচ্চ বিদ্যালয় — স্কুল ERP",
-  description: "শিক্ষক, ক্লাস, ফলাফল, ভর্তি ও ERP — আদর্শ উচ্চ বিদ্যালয়",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t.meta.title(t.schoolFallback), description: t.meta.description(t.schoolFallback) };
+}
 
-export default function RootLayout({
+// Runs before the first paint: picks the saved theme, or the device's, so there is no flash.
+const themeScript = `(function(){try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=(light|dark)/);var d=m?m[1]==="dark":matchMedia("(prefers-color-scheme: dark)").matches;var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { lang } = await getT();
+  const theme = await getTheme();
   return (
-    <html lang="bn">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+    <html lang={lang} className={theme === "dark" ? "dark" : undefined} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <I18nProvider lang={lang}>{children}</I18nProvider>
       </body>
     </html>
   );
