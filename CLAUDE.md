@@ -1,6 +1,6 @@
 # CLAUDE.md — frontend working rules
 
-This repo is the Next.js UI. The API (data, auth, rules, database) is `ranastudent/school-erp-backend`.
+This repo is the Next.js UI. The API (data, auth, rules, database) is [`ranastudent/school-erp-backend`](https://github.com/ranastudent/school-erp-backend).
 A feature normally needs both: build and ship the endpoint in the backend first (with its tests), then the UI here.
 
 ## Branches and delivery
@@ -20,3 +20,7 @@ A feature normally needs both: build and ship the endpoint in the backend first 
 
 ## Environment
 `API_URL` (backend base URL), `AUTH_SECRET` (same value as the backend). See `.env.example`.
+
+## Commits
+- Commits are authored as the repository owner. Do not add `Co-Authored-By`, `Claude-Session`, "Generated with Claude Code"
+  or any other AI attribution line to commit messages or pull request descriptions.
