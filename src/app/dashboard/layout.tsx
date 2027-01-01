@@ -1,12 +1,26 @@
 import Link from "next/link";
-import { requireRole } from "@/lib/auth";
+import { apiGet, requireRole } from "@/lib/auth";
+import type { GuardianDashboard } from "@/lib/types";
+import { ChatWidget } from "@/components/assistant/ChatWidget";
+import { ASSISTANT_INTRO, SUPPORT_PATH } from "@/components/assistant/config";
 import { ROLE_LABEL_BN } from "@/lib/rbac";
 import { logout } from "../login/actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default async function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const s = await requireRole();
+  // Guardians pick which child the assistant talks about (the API re-checks ownership).
+  const kids =
+    s.role === "GUARDIAN"
+      ? await apiGet<GuardianDashboard>("/api/dashboard/guardian")
+          .then((d) => d.children.map((c) => ({ id: c.id, name: c.name })))
+          .catch(() => [])
+      : undefined;
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="border-b bg-white">
@@ -15,16 +29,35 @@ export default async function DashboardLayout({ children }: { children: React.Re
             স্কুল ERP
           </Link>
           <div className="flex items-center gap-3 text-sm">
+            {SUPPORT_PATH[s.role] && (
+              <Link
+                href={SUPPORT_PATH[s.role]!}
+                className="text-blue-700 hover:underline"
+              >
+                সহায়তা
+              </Link>
+            )}
             <span data-testid="whoami" className="text-slate-700">
-              {s.name} · <span className="text-slate-500">{ROLE_LABEL_BN[s.role]}{s.classTeacher ? " (ক্লাস টিচার)" : ""}</span>
+              {s.name} ·{" "}
+              <span className="text-slate-500">
+                {ROLE_LABEL_BN[s.role]}
+                {s.classTeacher ? " (ক্লাস টিচার)" : ""}
+              </span>
             </span>
             <form action={logout}>
-              <button className="rounded-md border px-3 py-1 hover:bg-slate-100">লগআউট</button>
+              <button className="rounded-md border px-3 py-1 hover:bg-slate-100">
+                লগআউট
+              </button>
             </form>
           </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+      <ChatWidget
+        greeting={ASSISTANT_INTRO[s.role].greeting}
+        suggestions={ASSISTANT_INTRO[s.role].suggestions}
+        kids={kids}
+      />
     </div>
   );
 }

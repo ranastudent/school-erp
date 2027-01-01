@@ -8,10 +8,11 @@ async function openAndAsk(page: Page, q: string) {
   await page.getByRole("button", { name: "পাঠান", exact: true }).click();
 }
 
-test("live health reports the backend", async ({ request }) => {
-  const r = await request.get("/api/health");
-  expect(r.ok()).toBeTruthy();
-  expect((await r.json()).backend.db).toBe("up");
+test("live health reports the backend", async ({ page }) => {
+  // via the browser page (honours the same network path as a real visitor)
+  const r = await page.goto("/api/health");
+  expect(r?.ok()).toBeTruthy();
+  expect(JSON.parse(await page.locator("body").innerText()).backend.db).toBe("up");
 });
 
 test("admission question is answered from live data", async ({ page }) => {

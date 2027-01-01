@@ -23,3 +23,29 @@ export type ChatMessage = { role: "user" | "assistant"; text: string; reply?: As
 export function historyFor(messages: ChatMessage[]) {
   return messages.slice(-8).map((m) => ({ role: m.role, text: m.text.slice(0, 2000) }));
 }
+
+export type SupportTicket = {
+  id: string;
+  category: "GENERAL" | "FEES" | "ACADEMIC" | "ATTENDANCE" | "LEAVE";
+  subject: string;
+  message: string;
+  status: "OPEN" | "ANSWERED" | "CLOSED";
+  reply: string | null;
+  repliedAt: string | null;
+  studentId: string | null;
+  createdAt: string;
+};
+
+export const TICKET_STATUS_BN: Record<SupportTicket["status"], string> = {
+  OPEN: "অপেক্ষমাণ",
+  ANSWERED: "উত্তর দেওয়া হয়েছে",
+  CLOSED: "বন্ধ",
+};
+
+export const TICKET_CATEGORY_BN: Record<SupportTicket["category"], string> = {
+  GENERAL: "সাধারণ",
+  FEES: "ফি",
+  ACADEMIC: "পড়াশোনা ও ফলাফল",
+  ATTENDANCE: "হাজিরা",
+  LEAVE: "ছুটি",
+};

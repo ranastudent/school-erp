@@ -21,6 +21,10 @@ which adds the httpOnly session token server-side and forwards to the backend (`
 `/api/assistant/public/chat` otherwise). Reply/card shapes: `src/lib/assistant.ts`. Forms in the chat (inquiry, ticket,
 leave) are only sent when the user presses the button.
 
+Signed in, the same widget sits in every dashboard (`src/app/dashboard/layout.tsx`, greetings in
+`src/components/assistant/config.ts`). Guardians get a child picker (the backend re-checks ownership). Students and
+guardians see their handed-over questions and replies on `/dashboard/{student|guardian}/support`.
+
 Live smoke tests: `npx playwright test -c playwright.live.config.ts` (env `LIVE_URL`, optional `LIVE_PASSWORD`).
 
 ## Workflow

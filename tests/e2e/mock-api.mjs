@@ -36,6 +36,13 @@ const DASH = {
   guardian: ["GUARDIAN", { children: [{ id: "c1", name: "তানভীর আহমেদ", className: "Class 9", section: "A", roll: 1 }, { id: "c2", name: "ফারিহা ইসলাম", className: "Class 9", section: "A", roll: 2 }] }],
 };
 
+const TICKETS = [
+  {
+    id: "t0", userId: "u-g1", category: "FEES", subject: "সহায়কের মাধ্যমে প্রশ্ন", message: "ভর্তি ফি কিস্তিতে দেওয়া যাবে?",
+    status: "ANSWERED", reply: "হ্যাঁ, দুই কিস্তিতে দেওয়া যাবে।", repliedAt: "2027-01-02T04:00:00.000Z", studentId: "c1", createdAt: "2027-01-01T04:00:00.000Z",
+  },
+];
+
 function reply(text, topic, extra = {}) {
   return { text, topic, engine: "rules", handover: false, cards: [], sources: [], suggestions: [], ...extra };
 }
@@ -43,6 +50,22 @@ function reply(text, topic, extra = {}) {
 // Small keyword stand-in for the backend assistant.
 function assistantReply(message, s, studentId) {
   const t = message.toLowerCase();
+  if (s && (s.role === "STUDENT" || s.role === "GUARDIAN")) {
+    if (/বকেয়া|bokeya|due/.test(t)) {
+      const kids = s.role === "GUARDIAN" ? (studentId === "c2" ? ["ফারিহা ইসলাম"] : studentId === "c1" ? ["তানভীর আহমেদ"] : ["তানভীর আহমেদ", "ফারিহা ইসলাম"]) : [null];
+      const lines = kids.map((k) => (k === "ফারিহা ইসলাম" ? `${k}: মোট বকেয়া ৯৫০ টাকা।` : `${k ? k + ": " : ""}কোনো বকেয়া নেই।`));
+      return reply(lines.join("\n"), "dues", { sources: [{ label: "ফি হিসাব (লাইভ)" }] });
+    }
+    if (/ছুটির আবেদন/.test(t))
+      return reply("ছুটির আবেদনের ফর্ম নিচে দেওয়া হলো।", "leave_apply", {
+        cards: [{ type: "leave_form", prefill: { fromDate: "2027-01-10", toDate: "2027-01-10", reason: "", ...(studentId ? { studentId } : {}) } }],
+      });
+    if (!/ভর্তি|admission|ছুটি কবে|holiday/.test(t))
+      return reply("এই প্রশ্নের উত্তর আমার কাছে নেই। প্রশ্নটি শিক্ষক বা অফিসে পাঠিয়ে দিন।", "unknown", {
+        handover: true,
+        cards: [{ type: "ticket_form", prefill: { subject: "সহায়কের মাধ্যমে প্রশ্ন", message, category: "GENERAL", ...(studentId ? { studentId } : {}) } }],
+      });
+  }
   if (/ভর্তি|admission/.test(t))
     return reply("৬ষ্ঠ থেকে ৯ম শ্রেণিতে সীমিত আসনে ভর্তি চলছে। আবেদন ফি ৫০০ টাকা।", "admission", {
       cards: [{ type: "table", title: "ভর্তি বিজ্ঞপ্তি ২০২৭", rows: [["আবেদন ফি", "৫০০ টাকা"], ["আসন", "৬০"]] }],
@@ -105,6 +128,29 @@ http
       if (!s) return send(res, 401, { error: "unauthenticated" });
       const { message = "", studentId } = JSON.parse(raw || "{}");
       return send(res, 200, { reply: assistantReply(String(message), s, studentId) });
+    }
+    if (url.pathname === "/api/assistant/tickets/mine" && req.method === "GET") {
+      const s = await session(req);
+      if (!s) return send(res, 401, { error: "unauthenticated" });
+      return send(res, 200, { items: TICKETS.filter((t) => t.userId === s.uid).map(({ userId, ...t }) => t) });
+    }
+    if (url.pathname === "/api/assistant/tickets" && req.method === "POST") {
+      const s = await session(req);
+      if (!s) return send(res, 401, { error: "unauthenticated" });
+      const b = JSON.parse(raw || "{}");
+      if (!b.message || String(b.message).trim().length < 3) return send(res, 400, { error: "invalid_input" });
+      const t = {
+        id: `t${TICKETS.length + 1}`, userId: s.uid, category: b.category ?? "GENERAL", subject: b.subject ?? "সহায়কের মাধ্যমে প্রশ্ন",
+        message: b.message, status: "OPEN", reply: null, repliedAt: null, studentId: b.studentId ?? null, createdAt: new Date().toISOString(),
+      };
+      TICKETS.unshift(t);
+      const { userId, ...view } = t;
+      return send(res, 201, { ticket: view });
+    }
+    if (url.pathname === "/api/leaves" && req.method === "POST") {
+      const s = await session(req);
+      if (!s) return send(res, 401, { error: "unauthenticated" });
+      return send(res, 201, { leave: { id: "l1", status: "PENDING" } });
     }
     if (url.pathname === "/api/public/inquiries" && req.method === "POST") {
       const b = JSON.parse(raw || "{}");
