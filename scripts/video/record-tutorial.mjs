@@ -32,6 +32,12 @@ const L = {
     logout: "লগআউট",
     suggestion: "ভর্তির তথ্য",
     duesQ: "আমার বকেয়া কত?",
+    people: "শিক্ষার্থী ও শিক্ষক",
+    importTab: "তালিকা আমদানি",
+    csvFile: "CSV ফাইল",
+    check: /যাচাই করুন/,
+    fees: "ফি ও পেমেন্ট",
+    pay: /টাকা পরিশোধ করুন/,
     other: "EN",
     self: "বাং",
   },
@@ -46,6 +52,12 @@ const L = {
     logout: "Sign out",
     suggestion: "Admission info",
     duesQ: "How much do I owe?",
+    people: "Students & teachers",
+    importTab: "Import a list",
+    csvFile: "CSV file",
+    check: /Check the list/,
+    fees: "Fees & payment",
+    pay: /^Pay ৳/,
     other: "বাং",
     self: "EN",
   },
@@ -59,8 +71,8 @@ const scenes = [
   {
     cap: S("স্কুল ERP-তে স্বাগতম", "Welcome to School ERP"),
     say: S(
-      "স্কুল ERP-তে স্বাগতম! এই ভিডিওতে ধাপে ধাপে দেখব ওয়েবসাইট, লগইন, আর প্রতিটি ভূমিকার প্যানেল কীভাবে ব্যবহার করবেন।",
-      "Welcome to School ERP! In this video we will walk through the website, signing in, and the panel for every role, step by step.",
+      "স্কুল ERP-তে স্বাগতম! এই ভিডিওতে ধাপে ধাপে দেখব ওয়েবসাইট, লগইন, প্রতিটি ভূমিকার প্যানেল, শিক্ষার্থী ভর্তি আর অনলাইনে ফি পরিশোধ কীভাবে করবেন।",
+      "Welcome to School ERP! In this video we will walk through the website, signing in, the panel for every role, enrolling students and paying fees online, step by step.",
     ),
     run: async (p) => {
       await p.goto(SITE + "/");
@@ -153,13 +165,46 @@ const scenes = [
     run: async (p) => demoLogin(p, L.roles.hm),
   },
   {
+    cap: S("শিক্ষার্থী ও শিক্ষক যোগ করা", "Adding students and teachers"),
+    say: S(
+      "প্রধান শিক্ষক আর অ্যাডমিন ‘শিক্ষার্থী ও শিক্ষক’ পাতা থেকে নতুন শিক্ষার্থী ভর্তি করেন। নাম, শ্রেণি আর অভিভাবকের ফোন দিলেই শিক্ষার্থী আর অভিভাবকের লগইন নিজে থেকে তৈরি হয়। প্রথম লগইনে তাঁরা নিজের পাসওয়ার্ড দেন।",
+      "The headmaster and the admin enrol students from the Students and teachers page. Enter a name, a class and the guardian's phone, and sign-ins for the student and the guardian are created automatically. At first sign-in they set their own password.",
+    ),
+    run: async (p) => {
+      await p.getByRole("link", { name: L.people, exact: true }).first().click();
+      await p.waitForURL(/\/dashboard\/people/);
+      await sleep(2500);
+      await p.goto(SITE + "/dashboard/people/add");
+      await sleep(1500);
+      await smoothScrollTo(p, "fieldset", 160);
+    },
+  },
+  {
+    cap: S("Excel থেকে পুরো ক্লাস একসাথে", "A whole class from Excel"),
+    say: S(
+      "পুরো ক্লাসের তালিকা Excel-এ পূরণ করে একবারে আমদানি করা যায়। সংরক্ষণের আগে প্রতিটি সারি যাচাই হয়, আর কোথায় ভুল আছে, যেমন শ্রেণি মেলেনি, সেটা দেখিয়ে দেয়।",
+      "A whole class list can be filled in Excel and imported at once. Every row is checked before saving, and mistakes such as an unknown class are pointed out.",
+    ),
+    run: async (p) => {
+      await p.getByRole("link", { name: L.importTab }).click();
+      await p.waitForURL(/import/);
+      await sleep(1200);
+      const csv = "\uFEFFনাম,শ্রেণি,শাখা,রোল,অভিভাবকের ফোন\r\nরাফি হাসান,8,A,,01711000001\r\nনুসরাত জাহান,8,A,,01711000002\r\nতানিয়া আক্তার,9,A,,01711000003\r\nভুল সারি,42,A,,\r\n";
+      await p.getByLabel(L.csvFile).setInputFiles({ name: "class-8.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+      await sleep(1200);
+      await p.getByRole("button", { name: L.check }).click();
+      await sleep(2500);
+      await smoothScrollTo(p, "section[aria-label]", 120);
+    },
+  },
+  {
     cap: S("সহায়তা ইনবক্স", "Support inbox"),
     say: S(
       "সহায়তা পাতায় আসে অভিভাবক আর শিক্ষার্থীদের সেই প্রশ্নগুলো, যেগুলোর উত্তর AI দিতে পারেনি। এখান থেকেই উত্তর দেওয়া আর প্রশ্ন বন্ধ করা যায়।",
       "The support page collects the questions from guardians and students that the AI could not answer. Staff reply to them and close them from here.",
     ),
     run: async (p) => {
-      await p.getByRole("link", { name: L.support, exact: true }).click();
+      await p.goto(SITE + "/dashboard/headmaster/support");
       await p.waitForURL(/support/);
       await sleep(1500);
       await smoothScrollTo(p, "main", 200);
@@ -212,6 +257,51 @@ const scenes = [
     },
   },
   {
+    cap: S("ফি ও পেমেন্ট", "Fees and payment"),
+    say: S(
+      "ফি ও পেমেন্ট পাতায় প্রতিটি সন্তানের ইনভয়েস, পরিশোধ আর বকেয়া দেখা যায়। বকেয়া থাকলে অ্যাডমিট কার্ড আর রেজাল্ট বন্ধ থাকে। এখান থেকেই অনলাইনে পরিশোধ করা যায়।",
+      "The Fees and payment page shows every child's invoices, payments and dues. While anything is due, the admit card and result stay locked. Payment can be made online right here.",
+    ),
+    run: async (p) => {
+      await p.getByRole("link", { name: L.fees, exact: true }).click();
+      await p.waitForURL(/\/dashboard\/fees/);
+      await sleep(3000);
+      await p.getByRole("button", { name: L.pay }).first().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "smooth" }));
+      await sleep(1500);
+    },
+  },
+  {
+    cap: S("SSLCommerz দিয়ে অনলাইন পেমেন্ট", "Online payment with SSLCommerz"),
+    say: S(
+      "পরিশোধ বোতাম চাপলে SSLCommerz-এর নিরাপদ পেমেন্ট পাতা খোলে। বিকাশ, নগদ, কার্ড বা নেট ব্যাংকিং, যেকোনো একটা বেছে নিন। এখানে স্যান্ডবক্স চলছে, তাই আসল টাকা কাটে না।",
+      "The pay button opens SSLCommerz's secure payment page. Choose bKash, Nagad, a card or net banking. This is the sandbox, so no real money is taken.",
+    ),
+    run: async (p) => {
+      await p.getByRole("button", { name: L.pay }).first().click();
+      await p.waitForURL(/sslcommerz\.com/, { timeout: 45000, waitUntil: "commit" });
+      await sleep(2500);
+      await p.evaluate((c) => { localStorage.setItem("__cap", c); localStorage.setItem("__step", "17/20"); window.__drawCap?.(); }, S("SSLCommerz দিয়ে অনলাইন পেমেন্ট", "Online payment with SSLCommerz")).catch(() => {});
+      await sleep(3500);
+      await gwTab(p, /mobile banking/i, 640);
+      await sleep(4000);
+    },
+  },
+  {
+    cap: S("পরিশোধের পর লক খুলে যায়", "After paying, the lock opens"),
+    say: S(
+      "পরিশোধ শেষে সাইটে ফিরে রসিদ নম্বর দেখায়। সার্ভার SSLCommerz-এর কাছে লেনদেন যাচাই করেই রসিদ তৈরি করে, বকেয়া শূন্য হয়, আর অ্যাডমিট কার্ড ও রেজাল্ট নিজে থেকে খুলে যায়। বাতিল করলে সেটাও জানিয়ে দেয়।",
+      "After paying you return to the site with a receipt number. The server confirms the transaction with SSLCommerz before making the receipt, the dues drop to zero, and the admit card and result unlock by themselves. A cancelled payment is reported too.",
+    ),
+    run: async (p) => {
+      // Cancel this demo attempt on the gateway page; it sends us back with the outcome.
+      await gwCancel(p);
+      await p.waitForURL(/\/dashboard\/fees/, { timeout: 30000 }).catch(() => {});
+      await p.evaluate((c) => { localStorage.setItem("__cap", c); localStorage.setItem("__step", "18/20"); window.__drawCap?.(); }, S("পরিশোধের পর লক খুলে যায়", "After paying, the lock opens")).catch(() => {});
+      await smoothScrollTo(p, "body", 0);
+      await sleep(4000);
+    },
+  },
+  {
     cap: S("সার্ভার জাগার পাতা", "Wake-up screen"),
     say: S(
       "ফ্রি সার্ভার কিছুক্ষণ অব্যবহৃত থাকলে ঘুমিয়ে পড়ে। তখন এই ঘুমন্ত ভালুকের পাতা আসে, আর সার্ভার জাগলেই নিজে থেকে আপনার পাতায় নিয়ে যায়।",
@@ -238,6 +328,18 @@ const scenes = [
 ];
 
 // ---- helpers ----
+// SSLCommerz checkout (sandbox): switch a tab, or cancel the attempt. The modal sits at the top centre of a 1280-wide page.
+async function gwTab(p, name, x) {
+  const t = p.getByText(name).first();
+  if (await t.isVisible().catch(() => false)) await t.click().catch(() => p.mouse.click(x, 232));
+  else await p.mouse.click(x, 232);
+}
+async function gwCancel(p) {
+  await p.mouse.click(786, 80).catch(() => {});
+  const yes = p.getByRole("button", { name: /Yes, Cancel/i });
+  await yes.waitFor({ timeout: 4000 }).catch(() => {});
+  await yes.click({ timeout: 4000 }).catch(() => {});
+}
 async function smoothScrollTo(p, sel, offset) {
   await p.evaluate(
     ([s, o]) => {

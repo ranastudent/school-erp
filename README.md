@@ -2,7 +2,7 @@
 
 # 🏫 School ERP — Frontend
 
-**স্কুল ম্যানেজমেন্ট ইআরপি** · Public school website, role-based dashboards, an AI assistant and an Android app
+**স্কুল ম্যানেজমেন্ট ইআরপি** · Public school website, role-based dashboards, online fee payment with SSLCommerz, an AI assistant and an Android app
 
 [![CI](https://github.com/ranastudent/school-erp-frontend/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/ranastudent/school-erp-frontend/actions/workflows/ci.yml)
 [![Android APK](https://github.com/ranastudent/school-erp-frontend/actions/workflows/android-apk.yml/badge.svg)](https://github.com/ranastudent/school-erp-frontend/actions/workflows/android-apk.yml)
@@ -66,9 +66,30 @@ All demo accounts share the password **`demo1234`**:
 | `demo.teacher` | Teacher | Class teacher of Class 8-A; questions from guardians |
 | `demo.accountant` | Accounts | Collections and dues |
 | `demo.student` | Student | Class 8-A, no dues, published result |
-| `demo.guardian` | Guardian | Two children; one has unpaid dues, so that child's result is locked |
+| `demo.guardian` | Guardian | Two children; one has unpaid dues, so that child's result is locked. **Pay it online (sandbox)** |
 
-Demo accounts can look around and talk to the assistant. Payments, password changes and website edits are turned off.
+Demo accounts can look around, talk to the assistant and make a **sandbox** online payment. Staff-side payments,
+password changes and website edits are turned off.
+
+### 💳 Pay a fee online (SSLCommerz sandbox)
+
+Online fee payment through **[SSLCommerz](https://www.sslcommerz.com/)**, Bangladesh's largest payment gateway, is
+live on the demo. It runs in the SSLCommerz **sandbox**, so no real money moves.
+
+1. Sign in as **অভিভাবক / Guardian** on the login page and open **ফি ও পেমেন্ট / Fees & payment**.
+2. Sumaiya's January invoice is unpaid, so her admit card and result show 🔒. Press **৯০০ টাকা পরিশোধ করুন / Pay ৳900**.
+3. The SSLCommerz checkout opens with bKash, Nagad, cards and internet banking. Use the test details SSLCommerz shows
+   on its page.
+4. You come back to the site with a receipt number. The due drops to ৳0 and the lock turns 🔓 straight away.
+   Press cancel on the checkout instead and the site tells you the payment was cancelled.
+
+How it stays safe:
+
+- The browser's "success" is never trusted. The backend asks SSLCommerz's **validation API** to confirm the
+  transaction id, the amount and the currency before it records anything.
+- Each payment is recorded **exactly once**, whether the browser return or the gateway's IPN call arrives first.
+- An amount larger than the due is refused, and the checkout link is only followed if it points to SSLCommerz.
+- Payments made from a demo account are undone after 30 minutes, so the next visitor can try it too.
 
 ## 📖 About the project
 
@@ -95,7 +116,7 @@ The frontend holds no data and no business rules. It shows what the API returns 
   sends the question to the office.
 - 🌗 **Light and dark theme**: switch with ☀️/🌙; the choice is remembered, and with no choice it follows the device.
 - 🔤 **Bangla and English**: switch with **বাং | EN**. Every page, the assistant's answers and the video change language.
-- 🎬 **Video tour**: a detailed 2½-minute step-by-step tour with captions and a Bangla or English voice-over; switching keeps the place in the video.
+- 🎬 **Video tour**: a detailed step-by-step tour (about 3 min 25 s, now with admissions and online payment) with captions and a Bangla or English voice-over; switching keeps the place in the video.
 - 📱 **Android app**: the same site as a phone app, with an offline retry page and back-button support.
 
 ### After login (role-based)
@@ -137,7 +158,7 @@ and the assistant already answers from them. The matching screens are being buil
 | – | Online fee payment (SSLCommerz sandbox) for students and guardians | ✅ | ✅ |
 | 2 | Public website pages: about, teachers, classes, notices, past results, admission, gallery, inquiry form; content management for admins | ✅ | ⏳ |
 | 3 | Class routine, teacher schedule, academic calendar, attendance | ✅ | ⏳ |
-| 4 | Fees: structure, invoices, payments, receipts, waivers, dues | ✅ | ⏳ |
+| 4 | Fees: structure, invoices, payments, receipts, waivers, dues (the student/guardian fee page and online payment are live; staff screens in progress) | ✅ | ⏳ |
 | 5 | Exams: marks entry → class-teacher verification → headmaster publishes; GPA, admit card, marksheet, **dues lock** | ✅ | ⏳ |
 | 6 | Leave approval, targeted notices, guardian portal, password change | ✅ | ⏳ |
 
@@ -444,7 +465,8 @@ Data from the API (names, notices) is shown as stored.
 <summary><b>How-to-use video</b></summary>
 
 `public/videos/tutorial-bn.mp4` and `tutorial-en.mp4` (posters `tutorial-<lang>-poster.jpg`) are screen recordings of
-the live site with the demo accounts (about 2½ minutes, 15 captioned steps). In each, the site, the captions and the
+the live site with the demo accounts (about 3 minutes 25 seconds, 20 captioned steps, including enrolling students, importing
+a class list and paying a fee through SSLCommerz). In each, the site, the captions and the
 voice-over (Microsoft neural voices through `edge-tts`) are in that language. The player starts in the site's language
 and switches with **🔊 বাংলা | 🔊 English**, resuming at the same moment using the segment start times in
 `src/lib/tutorial.ts`.

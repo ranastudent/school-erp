@@ -63,7 +63,7 @@ const bn = {
     featuresTitle: "এক প্ল্যাটফর্মে পুরো স্কুল",
     features: [
       { icon: "👥", title: "প্রতিটি ভূমিকার আলাদা প্যানেল", body: "প্রধান শিক্ষক, শিক্ষক, হিসাব শাখা, শিক্ষার্থী ও অভিভাবক — প্রত্যেকে শুধু নিজের তথ্য দেখেন।" },
-      { icon: "🔒", title: "বকেয়া থাকলে অটো লক", body: "বেতন বাকি থাকলে অ্যাডমিট কার্ড ও রেজাল্ট বন্ধ থাকে; পরিশোধ হলেই নিজে থেকে খুলে যায়।" },
+      { icon: "🔒", title: "বকেয়া থাকলে অটো লক", body: "বেতন বাকি থাকলে অ্যাডমিট কার্ড ও রেজাল্ট বন্ধ থাকে; বিকাশ, নগদ বা কার্ডে অনলাইনে (SSLCommerz) পরিশোধ হলেই নিজে থেকে খুলে যায়।" },
       { icon: "🤖", title: "বাংলায় AI সহায়ক", body: "বেতন, হাজিরা, ফলাফল বা ভর্তি নিয়ে প্রশ্ন করুন — উত্তর আসে স্কুলের আসল তথ্য থেকে।" },
       { icon: "📱", title: "ওয়েব ও অ্যান্ড্রয়েড", body: "বাংলা/ইংরেজি, লাইট/ডার্ক মোড, মোবাইলে ঠিকঠাক — সাথে অ্যান্ড্রয়েড অ্যাপ।" },
     ],
@@ -122,7 +122,7 @@ const bn = {
     classTeacher: " (ক্লাস টিচার)",
     logout: "লগআউট",
     demoBanner:
-      "এটি একটি ডেমো অ্যাকাউন্ট। দেখা ও সহায়কের সাথে কথা বলা যাবে; পাসওয়ার্ড বদল, পেমেন্ট বা ওয়েবসাইট পরিবর্তনের মতো কাজ বন্ধ।",
+      "এটি একটি ডেমো অ্যাকাউন্ট। দেখা, সহায়কের সাথে কথা বলা আর স্যান্ডবক্সে অনলাইন পেমেন্ট চেষ্টা করা যাবে; পাসওয়ার্ড বদল, অফিসে পেমেন্ট নেওয়া বা ওয়েবসাইট পরিবর্তনের মতো কাজ বন্ধ।",
     admin: {
       title: "সুপার অ্যাডমিন ড্যাশবোর্ড",
       sub: "প্রতিষ্ঠান, ইউজার ও একাডেমিক সেটআপ",
@@ -500,7 +500,7 @@ const en: Messages = {
     featuresTitle: "The whole school on one platform",
     features: [
       { icon: "👥", title: "A panel for every role", body: "Headmaster, teachers, accounts, students and guardians — each sees only what is theirs." },
-      { icon: "🔒", title: "Automatic dues lock", body: "Unpaid fees hide the admit card and result; they unlock by themselves once paid." },
+      { icon: "🔒", title: "Automatic dues lock", body: "Unpaid fees hide the admit card and result; pay online with bKash, Nagad or a card (SSLCommerz) and they unlock by themselves." },
       { icon: "🤖", title: "AI assistant in Bangla", body: "Ask about fees, attendance, results or admission — answers come from the school's live data." },
       { icon: "📱", title: "Web and Android", body: "Bangla/English, light/dark mode, mobile-friendly — plus an Android app." },
     ],
@@ -566,7 +566,7 @@ const en: Messages = {
     classTeacher: " (class teacher)",
     logout: "Sign out",
     demoBanner:
-      "This is a demo account. You can look around and talk to the assistant; changing passwords, payments and website changes are turned off.",
+      "This is a demo account. You can look around, talk to the assistant and try a sandbox online payment; changing passwords, recording office payments and website changes are turned off.",
     admin: {
       title: "Super admin dashboard",
       sub: "Institution, users and academic setup",

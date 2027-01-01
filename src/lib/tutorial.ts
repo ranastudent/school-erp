@@ -4,8 +4,8 @@ import type { Lang } from "@/lib/i18n";
 // Segment start times (seconds) of each version, so a switch resumes at the same point of the tour.
 // Update these when the videos are re-recorded.
 const SEGMENTS: Record<Lang, number[]> = {
-  bn: [0.35, 9.39, 19.46, 27.95, 35.97, 45.25, 55.02, 64.67, 77.06, 87.27, 95.6, 104.42, 114.53, 123.17, 133.1],
-  en: [0.35, 9.41, 21.64, 30.13, 37.04, 44.88, 55.96, 65.21, 75.88, 84.85, 93.16, 100.62, 112.66, 121.4, 130.56],
+  bn: [0.35, 9.41, 19.47, 27.98, 36, 45.29, 55.06, 64.8, 77.2, 87.39, 95.94, 104.82, 114.91, 123.36, 133.29, 143.77, 155.82, 168.92, 183.74, 193.68],
+  en: [0.35, 9.46, 21.71, 30.24, 37.15, 45, 56.11, 65.36, 76.03, 85, 93.29, 100.81, 109.86, 117.71, 136.23, 145.97, 157.92, 171.67, 187.52, 197.06],
 };
 
 export const tutorialSrc = (l: Lang) => `/videos/tutorial-${l}.mp4`;
