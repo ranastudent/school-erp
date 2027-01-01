@@ -12,7 +12,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 
-**[🌐 Live website](https://school-erp-frontend-lvyo.onrender.com)** ·
+**[🌐 Live website](https://school-erp-home.onrender.com)** ·
 **[📱 Download the Android app](https://school-erp-frontend-lvyo.onrender.com/downloads/school-erp.apk)** ·
 **[⚙️ Backend repository](https://github.com/ranastudent/school-erp-backend)**
 
@@ -43,7 +43,8 @@
 
 | | Link |
 | --- | --- |
-| 🌐 **Website (this repo)** | https://school-erp-frontend-lvyo.onrender.com · [health](https://school-erp-frontend-lvyo.onrender.com/api/health) |
+| ⚡ **Home page (instant)** | https://school-erp-home.onrender.com: static, never sleeps, wakes the app, API and AI in the background (`static-home/`) |
+| 🌐 **Web app (this repo)** | https://school-erp-frontend-lvyo.onrender.com · [health](https://school-erp-frontend-lvyo.onrender.com/api/health) |
 | 📱 **Android app (APK)** | [school-erp.apk](https://school-erp-frontend-lvyo.onrender.com/downloads/school-erp.apk) · v1.0.0 · Android 8.0+ · 13 KB |
 | ⚙️ **Backend API** | https://school-erp-backend-s5ix.onrender.com · [health](https://school-erp-backend-s5ix.onrender.com/api/health) |
 | 🧩 **Backend repository** | [ranastudent/school-erp-backend](https://github.com/ranastudent/school-erp-backend) |

@@ -24,8 +24,8 @@ Most schools still keep fees on paper, results in spreadsheets, and notices in W
 - Delivery: GitHub Actions CI/CD. Only code that passes the tests reaches `main` and auto-deploys on Render
 
 🔗 **Try the live demo** (one-click demo account for every role):
-https://school-erp-frontend-lvyo.onrender.com
-(Free hosting: the first visit may take about a minute while the server wakes up.)
+https://school-erp-home.onrender.com
+(The home page opens instantly and starts the free servers in the background.)
 
 বাংলাদেশের স্কুলের জন্য বানানো একটি সম্পূর্ণ স্কুল ম্যানেজমেন্ট সিস্টেম। ডেমো অ্যাকাউন্টে ঢুকে ঘুরে দেখুন, মতামত জানালে খুশি হব! 🙏
 
