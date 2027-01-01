@@ -5,6 +5,7 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     public code: string,
+    public data: Record<string, unknown> = {},
   ) {
     super(`API ${status}: ${code}`);
   }
@@ -28,6 +29,6 @@ export async function api<T>(
     cache: "no-store",
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? "error");
+  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? "error", data as Record<string, unknown>);
   return data as T;
 }

@@ -2,6 +2,7 @@ import { apiGet, requireRole } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import type { AdminDashboard } from "@/lib/types";
 import { Card, PageTitle, Stat } from "@/components/ui";
+import { PeopleShortcuts } from "@/components/PeopleShortcuts";
 
 export default async function AdminHome() {
   await requireRole("SUPER_ADMIN");
@@ -11,6 +12,7 @@ export default async function AdminHome() {
   return (
     <>
       <PageTitle sub={a.sub}>{a.title}</PageTitle>
+      <PeopleShortcuts t={t} />
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat label={a.classes} value={d.classes} />
         <Stat label={a.sections} value={d.sections} />

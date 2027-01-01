@@ -112,6 +112,12 @@ The frontend holds no data and no business rules. It shows what the API returns 
 - 🎫 **Support questions**: anything the assistant can't answer becomes a question for the right person. Fee questions
   go to accounts, study questions to the class teacher, and the headmaster sees everything. Replies appear on the
   asker's **Support** page.
+- 👥 **Students and teachers** (admin and headmaster, **শিক্ষার্থী ও শিক্ষক**): enrol a student into a section with
+  their guardian (a guardian already on file is matched by phone, so siblings share one account), **import a whole
+  class list from Excel/CSV** with a row-by-row check before anything is saved, add and deactivate teachers, issue a
+  new password, and promote a section into the next academic year in roll order. Every new account gets a one-time
+  password, shown once with download and print buttons, and must set its own password at first sign-in.
+- 🔑 **Change password** for every signed-in user.
 - 🎓 **Class-teacher recognition**: a teacher assigned to a section is treated as its class teacher automatically.
 - 🛡️ **Demo mode**: a banner on every dashboard, and risky actions are refused by the server.
 
@@ -123,6 +129,7 @@ and the assistant already answers from them. The matching screens are being buil
 | Phase | Module | Backend | Frontend screens |
 | --- | --- | :---: | :---: |
 | 1 | Login, roles, dashboards, AI assistant, support inbox | ✅ | ✅ |
+| – | Students, guardians and teachers: add, CSV import, promotion, password reset, first-login password change | ✅ | ✅ |
 | 2 | Public website pages: about, teachers, classes, notices, past results, admission, gallery, inquiry form; content management for admins | ✅ | ⏳ |
 | 3 | Class routine, teacher schedule, academic calendar, attendance | ✅ | ⏳ |
 | 4 | Fees: structure, invoices, payments, receipts, waivers, dues | ✅ | ⏳ |
@@ -202,11 +209,13 @@ the API and the assistant answer, then the bear wakes up and the visitor is take
 - **Bilingual first.** Bangla is the default; English has the same structure. All text lives in `src/lib/i18n.ts`,
   and the English dictionary is typed to the Bangla one, so a missing translation fails the build. Numbers and dates
   use Bangla digits in Bangla.
-- **Two themes.** The light theme is white and slate with a blue accent (`blue-600`). The dark theme is deep navy
-  (`#0b1220` background, `#121b2e` cards) with lifted text colours for contrast. It is applied before the first
+- **Two themes, "bottle green and marigold".** Light: warm ivory paper (`#fbf7ee`), deep bottle-green ink and buttons
+  (`#0f5c4d`) and marigold highlights (`#e9a23b`). Dark: deep ink-green night (`#0a1916`), mint-green actions
+  (`#4cc29a`) and the same marigold glow. Colours are CSS variables in `globals.css`, exposed to Tailwind as
+  `bg-canvas`, `bg-surface`, `text-ink`, `bg-primary`, `bg-accent` and so on. The theme is applied before the first
   paint, so there is no flash of the wrong theme.
 - **Clear signals.** Amber marks demo mode and warnings, green marks paid and positive states, red marks dues and
-  errors, and blue marks actions.
+  errors, green buttons mark actions and marigold marks what needs attention.
 - **Accessible.** Every control has a label in the current language, the chat is a labelled dialog, toggle buttons
   expose `aria-pressed`, and the end-to-end tests find elements by role and name the way a screen reader does.
 - **Responsive.** The layout works from phone width up, which is also what the Android app shows.
@@ -329,8 +338,8 @@ understanding of free-form questions, set `GEMINI_API_KEY` in the **backend** `.
 
 | Suite | Where | What it covers |
 | --- | --- | --- |
-| Unit | `tests/unit/` | RBAC rules, session handling, the video time mapping |
-| End-to-end | `tests/e2e/` | Login, every role's dashboard, demo accounts, the assistant, support inbox, wake screen, language and theme switches, the video player |
+| Unit | `tests/unit/` | RBAC rules, session handling, the video time mapping, CSV import/export |
+| End-to-end | `tests/e2e/` | Login, every role's dashboard, demo accounts, the assistant, support inbox, wake screen, language and theme switches, the video player; with a real backend also enrolment, class-list import, adding a teacher and the first-login password change (`people.spec.ts`) |
 | Live smoke | `tests/live/` | The main flows against the deployed site with the demo accounts |
 
 The end-to-end tests run against `tests/e2e/mock-api.mjs`, a small fake of the backend, so they need no database:
@@ -340,7 +349,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Against a real backend: `E2E_API_URL=http://localhost:4000 npm run test:e2e`.
+Against a real backend: `E2E_API_URL=http://localhost:4000 npm run test:e2e` (the backend and this app must share
+`AUTH_SECRET`, and `SEED_DEMO_PASSWORD` must match the seed).
 Against the live site: `npx playwright test -c playwright.live.config.ts`.
 
 ## 🔄 Development workflow and deployment

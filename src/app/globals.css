@@ -83,7 +83,7 @@
 .dark .text-green-800, .dark .text-green-900 { color: #b5f5d0; }
 .dark .text-amber-700 { color: #f7c454; }
 .dark .text-amber-900 { color: #fde7a6; }
-.dark .text-red-600 { color: #ff8a8a; }
+.dark .text-red-600, .dark .text-red-700 { color: #ff8a8a; }
 .dark .shadow-sm, .dark .shadow, .dark .shadow-lg, .dark .shadow-2xl { --tw-shadow-color: rgb(0 0 0 / 0.5); }
 
 @layer base {

@@ -1,6 +1,7 @@
 import { apiGet, requireRole } from "@/lib/auth";
 import type { HeadmasterDashboard } from "@/lib/types";
 import { Card, PageTitle, Stat } from "@/components/ui";
+import { PeopleShortcuts } from "@/components/PeopleShortcuts";
 import { getT } from "@/lib/i18n-server";
 
 export default async function HeadmasterHome() {
@@ -11,6 +12,7 @@ export default async function HeadmasterHome() {
   return (
     <>
       <PageTitle sub={h.sub}>{h.title}</PageTitle>
+      <PeopleShortcuts t={t} />
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <Stat label={h.students} value={d.students} />
         <Stat label={h.teachers} value={d.teachers.length} />

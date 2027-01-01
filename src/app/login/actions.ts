@@ -16,7 +16,7 @@ const schema = z.object({
 
 export type LoginState = { error?: string };
 
-type LoginResponse = { token: string; user: { role: AppRole } };
+type LoginResponse = { token: string; user: { role: AppRole; mustChangePwd?: boolean; demo?: boolean } };
 
 export async function login(_prev: LoginState, form: FormData): Promise<LoginState> {
   const { t } = await getT();
@@ -40,6 +40,8 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
 
   (await cookies()).set(SESSION_COOKIE, res.token, sessionCookieOptions);
   const role = res.user.role;
+  // Accounts made by the school start with a one-time password.
+  if (res.user.mustChangePwd && !res.user.demo) redirect("/dashboard/profile/password?first=1");
   const next = parsed.data.next;
   const safeNext = next && next.startsWith("/dashboard") && canOpenPath(role, next) ? next : null;
   redirect(safeNext ?? ROLE_HOME[role]);

@@ -6,6 +6,7 @@ import { SUPPORT_PATH } from "@/components/assistant/config";
 import { getT } from "@/lib/i18n-server";
 import { Prefs } from "@/components/prefs/Prefs";
 import { logout } from "../login/actions";
+import { can } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,11 @@ export default async function DashboardLayout({
             {t.dash.brand}
           </Link>
           <div className="flex flex-wrap items-center gap-3 text-sm">
+            {can(s.role, "users.manage") && (
+              <Link href="/dashboard/people" className="text-link hover:underline">
+                {t.people.nav}
+              </Link>
+            )}
             {SUPPORT_PATH[s.role] && (
               <Link href={SUPPORT_PATH[s.role]!} className="text-link hover:underline">
                 {t.dash.support}
@@ -44,6 +50,11 @@ export default async function DashboardLayout({
                 {s.classTeacher ? t.dash.classTeacher : ""}
               </span>
             </span>
+            {!s.demo && (
+              <Link href="/dashboard/profile/password" className="text-muted hover:underline">
+                {t.password.link}
+              </Link>
+            )}
             <Prefs />
             <form action={logout}>
               <button className="rounded-md border px-3 py-1 hover:bg-subtle">{t.dash.logout}</button>
