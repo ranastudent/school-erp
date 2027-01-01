@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>আদর্শ উচ্চ বিদ্যালয় — স্কুল ERP</title>
+<meta name="description" content="স্কুল ম্যানেজমেন্ট ইআরপি: প্রতিটি ভূমিকার প্যানেল, বকেয়া থাকলে অটো লক, বাংলায় AI সহায়ক ও অ্যান্ড্রয়েড অ্যাপ।">
+<meta name="theme-color" content="#0f5c4d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1916" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="School ERP — built for Bangladeshi schools">
+<meta property="og:description" content="Role-based dashboards, automatic dues lock, AI assistant in Bangla, Android app.">
+<meta property="og:image" content="/og.jpg">
+<link rel="preconnect" href="https://school-erp-frontend-lvyo.onrender.com">
+<link rel="preconnect" href="https://school-erp-backend-s5ix.onrender.com">
+<script>
+  // Theme before first paint (same cookie-free choice: saved in localStorage, else the device).
+  (function () {
+    try {
+      var t = localStorage.getItem("erp_theme");
+      var d = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", d);
+      var l = localStorage.getItem("erp_lang");
+      if (l === "en") document.documentElement.lang = "en";
+    } catch (e) {}
+  })();
+</script>
+<style>
+  :root {
+    --canvas:#fbf7ee; --surface:#fffdf8; --subtle:#f3ecdd; --line:#e4d8c1;
+    --ink:#12302a; --ink-soft:#2c4a43; --muted:#566b64;
+    --primary:#0f5c4d; --primary-hover:#0a4a3e; --on-primary:#fff; --primary-soft:#e0eee7; --link:#0d6b58;
+    --accent:#e9a23b; --on-accent:#2b1a00; --accent-text:#8a5400; --accent-soft:#fbeacb;
+    --ok:#1f8a5b; --wait:#b7791f; --bad:#c0392b;
+  }
+  .dark {
+    color-scheme: dark;
+    --canvas:#0a1916; --surface:#10231f; --subtle:#0d1e1a; --line:#22403a;
+    --ink:#e8f2ee; --ink-soft:#c5d8d1; --muted:#93aca4;
+    --primary:#4cc29a; --primary-hover:#6fd4b1; --on-primary:#05231b; --primary-soft:#143a31; --link:#7fe0c2;
+    --accent:#f2b54b; --accent-text:#f6c770; --accent-soft:#3a2d10;
+    --ok:#5ee29a; --wait:#f7c454; --bad:#ff8a8a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--canvas); color:var(--ink); font-family: system-ui, "Segoe UI", "Nirmala UI", "Noto Sans Bengali", sans-serif; line-height:1.5; }
+  a { color: inherit; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
+  .bar { height:4px; background:linear-gradient(90deg,var(--primary),var(--accent),var(--primary)); }
+  header { position:sticky; top:0; z-index:10; background:color-mix(in srgb,var(--canvas) 86%,transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .head { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:12px 0; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; }
+  .logo { width:36px; height:36px; border-radius:12px; display:grid; place-items:center; background:var(--primary); color:var(--on-primary); font-weight:800; box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 60%,transparent); }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .btn { display:inline-flex; align-items:center; gap:8px; border-radius:10px; padding:9px 16px; font-weight:600; font-size:14px; text-decoration:none; border:1px solid transparent; cursor:pointer; transition:transform .15s, background .2s, filter .2s; }
+  .btn:hover { transform:translateY(-1px); }
+  .btn-primary { background:var(--primary); color:var(--on-primary); }
+  .btn-primary:hover { background:var(--primary-hover); }
+  .btn-outline { border-color:var(--primary); color:var(--link); background:transparent; }
+  .btn-accent { background:var(--accent); color:var(--on-accent); font-size:16px; padding:12px 22px; border-radius:12px; box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent); }
+  .pill { display:inline-flex; border:1px solid var(--line); background:var(--subtle); border-radius:999px; padding:2px; font-size:12px; font-weight:700; }
+  .pill button { border:0; background:transparent; color:var(--muted); border-radius:999px; padding:4px 10px; cursor:pointer; font:inherit; }
+  .pill button[aria-pressed="true"] { background:var(--surface); color:var(--link); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .icon-btn { width:32px; height:32px; border-radius:999px; border:1px solid var(--line); background:var(--subtle); cursor:pointer; font-size:15px; }
+  .hero { position:relative; overflow:hidden;
+    background: radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb,var(--accent) 22%,transparent), transparent 60%),
+                radial-gradient(50rem 30rem at -10% 10%, color-mix(in srgb,var(--primary) 16%,transparent), transparent 60%), var(--canvas); }
+  .dots { position:absolute; inset:0; opacity:.6; pointer-events:none; background-image:radial-gradient(color-mix(in srgb,var(--primary) 18%,transparent) 1px, transparent 1px); background-size:18px 18px; }
+  .hero .wrap { position:relative; padding-top:64px; padding-bottom:56px; display:grid; gap:32px; grid-template-columns: 1.3fr 1fr; align-items:center; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; padding-top:40px; } }
+  .badge { display:inline-flex; gap:8px; align-items:center; border:1px solid color-mix(in srgb,var(--accent) 50%,transparent); background:var(--accent-soft); color:var(--accent-text); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:700; }
+  .badge i { width:6px; height:6px; border-radius:999px; background:var(--accent); display:inline-block; }
+  h1 { font-size: clamp(32px, 5vw, 50px); line-height:1.12; margin:18px 0 0; }
+  .lead { font-size:18px; color:var(--ink-soft); margin:14px 0 0; max-width:620px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .status h2 { margin:0; font-size:16px; }
+  .status p { margin:4px 0 14px; color:var(--muted); font-size:13px; }
+  .svc { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; }
+  .dot { width:10px; height:10px; border-radius:999px; background:var(--wait); display:inline-block; margin-right:8px; animation:pulse 1.2s infinite; }
+  .dot.ok { background:var(--ok); animation:none; }
+  .dot.bad { background:var(--bad); animation:none; }
+  @keyframes pulse { 50% { opacity:.35 } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation:none } html { scroll-behavior:auto } }
+  .svc small { color:var(--muted); }
+  .progress { height:6px; border-radius:99px; background:var(--subtle); overflow:hidden; margin-top:12px; }
+  .progress > div { height:100%; width:5%; background:linear-gradient(90deg,var(--primary),var(--accent)); transition:width .6s; }
+  .ready { margin-top:12px; font-size:13px; font-weight:600; color:var(--ok); display:none; }
+  section { padding:48px 0; }
+  h2.sec { font-size:26px; margin:0 0 20px; }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+  .feat .ic { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:var(--primary-soft); font-size:22px; }
+  .feat h3 { margin:14px 0 4px; font-size:16px; }
+  .feat p { margin:0; font-size:14px; color:var(--muted); }
+  .roles { display:flex; flex-wrap:wrap; gap:10px; }
+  .roles span { padding:8px 14px; border-radius:12px; background:var(--surface); border:1px solid var(--line); font-size:14px; }
+  video { width:100%; border-radius:14px; border:1px solid var(--line); background:#06201b; }
+  .android { border-radius:20px; padding:24px; color:#fff; background:linear-gradient(135deg,#0d4f42,#072e27); display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; box-shadow:0 10px 30px rgba(0,0,0,.18); }
+  .android p { margin:4px 0 0; color:rgba(255,255,255,.8); font-size:14px; }
+  footer { border-top:1px solid var(--line); background:var(--subtle); color:var(--muted); font-size:13px; }
+  footer .wrap { padding:20px 16px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+  [data-en] { }
+</style>
+</head>
+<body>
+<div class="bar" aria-hidden="true"></div>
+<header>
+  <div class="wrap head">
+    <span class="brand"><span class="logo" aria-hidden="true">আ</span><span data-bn="আদর্শ উচ্চ বিদ্যালয়" data-en="Adarsha High School">আদর্শ উচ্চ বিদ্যালয়</span></span>
+    <div class="row">
+      <div class="pill" role="group" aria-label="ভাষা / Language">
+        <button type="button" data-lang="bn" aria-pressed="true">বাং</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="theme" aria-label="Theme">🌙</button>
+      <a class="btn btn-primary js-app" href="https://school-erp-frontend-lvyo.onrender.com/login" data-bn="ERP লগইন" data-en="ERP sign in">ERP লগইন</a>
+      <a class="btn btn-outline js-app" href="https://school-erp-frontend-lvyo.onrender.com/login#demo" data-bn="ডেমো দেখুন" data-en="View demo">ডেমো দেখুন</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="dots" aria-hidden="true"></div>
+    <div class="wrap">
+      <div>
+        <span class="badge"><i></i><span data-bn="স্কুল ম্যানেজমেন্ট ইআরপি" data-en="School management ERP">স্কুল ম্যানেজমেন্ট ইআরপি</span></span>
+        <h1 data-bn="আদর্শ উচ্চ বিদ্যালয়-এ স্বাগতম" data-en="Welcome to Adarsha High School">আদর্শ উচ্চ বিদ্যালয়-এ স্বাগতম</h1>
+        <p class="lead" data-bn="শিক্ষক, ক্লাস, ফলাফল ও ভর্তি সংক্রান্ত সব তথ্য এক জায়গায়। প্রতিটি ভূমিকার আলাদা প্যানেল, বকেয়া থাকলে অটো লক আর বাংলায় AI সহায়ক।" data-en="Teachers, classes, results and admission — everything in one place, with a panel for every role, an automatic dues lock and an AI assistant that speaks Bangla.">শিক্ষক, ক্লাস, ফলাফল ও ভর্তি সংক্রান্ত সব তথ্য এক জায়গায়। প্রতিটি ভূমিকার আলাদা প্যানেল, বকেয়া থাকলে অটো লক আর বাংলায় AI সহায়ক।</p>
+        <div class="row" style="margin-top:26px">
+          <a class="btn btn-accent js-app" href="https://school-erp-frontend-lvyo.onrender.com/login#demo" data-bn="প্রতিটি রোল ঘুরে দেখুন →" data-en="Explore every role →">প্রতিটি রোল ঘুরে দেখুন →</a>
+        </div>
+      </div>
+
+      <aside class="card status" aria-live="polite">
+        <h2 data-bn="সিস্টেমের অবস্থা" data-en="System status">সিস্টেমের অবস্থা</h2>
+        <p data-bn="এই পাতা সাথে সাথে খোলে। পেছনে ERP সার্ভার, ডাটাবেস আর AI সহায়ক চালু করা হচ্ছে — ফ্রি সার্ভার ঘুমিয়ে থাকলে প্রায় ১ মিনিট লাগে।" data-en="This page opens instantly. Meanwhile the ERP app, database and AI assistant are being started — about a minute if the free servers are asleep.">এই পাতা সাথে সাথে খোলে। পেছনে ERP সার্ভার, ডাটাবেস আর AI সহায়ক চালু করা হচ্ছে — ফ্রি সার্ভার ঘুমিয়ে থাকলে প্রায় ১ মিনিট লাগে।</p>
+        <div class="svc"><span><span class="dot" id="d-web"></span><span data-bn="ওয়েব অ্যাপ" data-en="Web app">ওয়েব অ্যাপ</span></span><small id="s-web">…</small></div>
+        <div class="svc"><span><span class="dot" id="d-api"></span><span data-bn="সার্ভার ও ডাটাবেস" data-en="Server & database">সার্ভার ও ডাটাবেস</span></span><small id="s-api">…</small></div>
+        <div class="svc"><span><span class="dot" id="d-ai"></span><span data-bn="AI সহায়ক" data-en="AI assistant">AI সহায়ক</span></span><small id="s-ai">…</small></div>
+        <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+        <div class="ready" id="ready" data-bn="✓ সব প্রস্তুত — এখন লগইন বা ডেমোতে ক্লিক করলে সাথে সাথে খুলবে।" data-en="✓ All set — sign in or the demo will now open instantly.">✓ সব প্রস্তুত — এখন লগইন বা ডেমোতে ক্লিক করলে সাথে সাথে খুলবে।</div>
+      </aside>
+    </div>
+  </div>
+
+  <section class="wrap" aria-labelledby="f-title">
+    <h2 class="sec" id="f-title" data-bn="এক প্ল্যাটফর্মে পুরো স্কুল" data-en="The whole school on one platform">এক প্ল্যাটফর্মে পুরো স্কুল</h2>
+    <div class="grid">
+      <div class="card feat"><div class="ic" aria-hidden="true">👥</div><h3 data-bn="প্রতিটি ভূমিকার আলাদা প্যানেল" data-en="A panel for every role">প্রতিটি ভূমিকার আলাদা প্যানেল</h3><p data-bn="প্রধান শিক্ষক, শিক্ষক, হিসাব শাখা, শিক্ষার্থী ও অভিভাবক — প্রত্যেকে শুধু নিজের তথ্য দেখেন।" data-en="Headmaster, teachers, accounts, students and guardians — each sees only what is theirs.">প্রধান শিক্ষক, শিক্ষক, হিসাব শাখা, শিক্ষার্থী ও অভিভাবক — প্রত্যেকে শুধু নিজের তথ্য দেখেন।</p></div>
+      <div class="card feat"><div class="ic" aria-hidden="true">🔒</div><h3 data-bn="বকেয়া থাকলে অটো লক" data-en="Automatic dues lock">বকেয়া থাকলে অটো লক</h3><p data-bn="বেতন বাকি থাকলে অ্যাডমিট কার্ড ও রেজাল্ট বন্ধ থাকে; পরিশোধ হলেই নিজে থেকে খুলে যায়।" data-en="Unpaid fees hide the admit card and result; they unlock by themselves once paid.">বেতন বাকি থাকলে অ্যাডমিট কার্ড ও রেজাল্ট বন্ধ থাকে; পরিশোধ হলেই নিজে থেকে খুলে যায়।</p></div>
+      <div class="card feat"><div class="ic" aria-hidden="true">🤖</div><h3 data-bn="বাংলায় AI সহায়ক" data-en="AI assistant in Bangla">বাংলায় AI সহায়ক</h3><p data-bn="বেতন, হাজিরা, ফলাফল বা ভর্তি নিয়ে প্রশ্ন করুন — উত্তর আসে স্কুলের আসল তথ্য থেকে।" data-en="Ask about fees, attendance, results or admission — answers come from the school's live data.">বেতন, হাজিরা, ফলাফল বা ভর্তি নিয়ে প্রশ্ন করুন — উত্তর আসে স্কুলের আসল তথ্য থেকে।</p></div>
+      <div class="card feat"><div class="ic" aria-hidden="true">📱</div><h3 data-bn="ওয়েব ও অ্যান্ড্রয়েড" data-en="Web and Android">ওয়েব ও অ্যান্ড্রয়েড</h3><p data-bn="বাংলা/ইংরেজি, লাইট/ডার্ক মোড, মোবাইলে ঠিকঠাক — সাথে অ্যান্ড্রয়েড অ্যাপ।" data-en="Bangla/English, light/dark mode, mobile-friendly — plus an Android app.">বাংলা/ইংরেজি, লাইট/ডার্ক মোড, মোবাইলে ঠিকঠাক — সাথে অ্যান্ড্রয়েড অ্যাপ।</p></div>
+    </div>
+    <div class="roles" style="margin-top:20px">
+      <span data-bn="🎓 শিক্ষার্থী: প্রোফাইল, বকেয়া, ফলাফল" data-en="🎓 Students: profile, dues, results">🎓 শিক্ষার্থী: প্রোফাইল, বকেয়া, ফলাফল</span>
+      <span data-bn="👨‍👩‍👧 অভিভাবক: সব সন্তান এক জায়গায়" data-en="👨‍👩‍👧 Guardians: all children in one place">👨‍👩‍👧 অভিভাবক: সব সন্তান এক জায়গায়</span>
+      <span data-bn="🧑‍🏫 শিক্ষক ও ক্লাস টিচার" data-en="🧑‍🏫 Teachers and class teachers">🧑‍🏫 শিক্ষক ও ক্লাস টিচার</span>
+      <span data-bn="💰 হিসাব শাখা" data-en="💰 Accounts office">💰 হিসাব শাখা</span>
+      <span data-bn="🏛️ প্রধান শিক্ষক: অনুমোদন ও সারসংক্ষেপ" data-en="🏛️ Headmaster: approvals and overview">🏛️ প্রধান শিক্ষক: অনুমোদন ও সারসংক্ষেপ</span>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="v-title">
+    <h2 class="sec" id="v-title" data-bn="কীভাবে ব্যবহার করবেন" data-en="How to use">কীভাবে ব্যবহার করবেন</h2>
+    <video id="tour" controls preload="none" playsinline poster="/videos/tutorial-bn-poster.jpg" src="/videos/tutorial-bn.mp4" aria-label="School ERP video guide"></video>
+  </section>
+
+  <section class="wrap" aria-labelledby="a-title" style="padding-top:0">
+    <div class="android">
+      <div>
+        <h2 id="a-title" style="margin:0;font-size:20px" data-bn="অ্যান্ড্রয়েড অ্যাপ" data-en="Android app">অ্যান্ড্রয়েড অ্যাপ</h2>
+        <p data-bn="ফোনে অ্যাপ হিসেবে ব্যবহার করুন — একই অ্যাকাউন্ট, একই সহায়ক। Android 8.0 বা নতুন।" data-en="Use it as an app on your phone — same account, same assistant. Android 8.0 or newer.">ফোনে অ্যাপ হিসেবে ব্যবহার করুন — একই অ্যাকাউন্ট, একই সহায়ক। Android 8.0 বা নতুন।</p>
+      </div>
+      <a class="btn btn-accent" href="/downloads/school-erp.apk" download="school-erp.apk">⬇ Download for Android</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> <span data-bn="আদর্শ উচ্চ বিদ্যালয়" data-en="Adarsha High School">আদর্শ উচ্চ বিদ্যালয়</span></span>
+    <span><a href="https://github.com/ranastudent/school-erp-frontend">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var APP = "https://school-erp-frontend-lvyo.onrender.com";
+  var API = "https://school-erp-backend-s5ix.onrender.com";
+  var $ = function (id) { return document.getElementById(id); };
+  $("yr").textContent = new Date().getFullYear();
+
+  // ---- language ----
+  var T = {
+    bn: { waking: "চালু হচ্ছে…", ready: "চালু ✓", fail: "সাড়া নেই, আবার চেষ্টা…", title: "আদর্শ উচ্চ বিদ্যালয় — স্কুল ERP" },
+    en: { waking: "starting…", ready: "ready ✓", fail: "no answer, retrying…", title: "Adarsha High School — School ERP" },
+  };
+  var lang = document.documentElement.lang === "en" ? "en" : "bn";
+  function applyLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    try { localStorage.setItem("erp_lang", l); } catch (e) {}
+    document.querySelectorAll("[data-" + l + "]").forEach(function (el) { el.textContent = el.getAttribute("data-" + l); });
+    document.querySelectorAll("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
+    document.title = T[l].title;
+    var v = $("tour"); if (v && !v.currentTime) { v.src = "/videos/tutorial-" + l + ".mp4"; v.poster = "/videos/tutorial-" + l + "-poster.jpg"; }
+    render();
+  }
+  document.querySelectorAll("[data-lang]").forEach(function (b) { b.addEventListener("click", function () { applyLang(b.dataset.lang); }); });
+
+  // ---- theme ----
+  function syncThemeIcon() { $("theme").textContent = document.documentElement.classList.contains("dark") ? "☀️" : "🌙"; }
+  $("theme").addEventListener("click", function () {
+    var d = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", d);
+    try { localStorage.setItem("erp_theme", d ? "dark" : "light"); } catch (e) {}
+    syncThemeIcon();
+  });
+  syncThemeIcon();
+
+  // ---- wake everything up ----
+  // Render's free plan holds a request to a sleeping service until it has started, so a slow answer
+  // means "starting", not "down". The web app sends no CORS headers: a no-cors request still wakes it
+  // and resolves once it answers. The API allows this origin, so its answers can be read.
+  var state = { web: "wait", api: "wait", ai: "wait" }, info = { api: "", ai: "" }, started = Date.now();
+  function render() {
+    ["web", "api", "ai"].forEach(function (k) {
+      $("d-" + k).className = "dot" + (state[k] === "ok" ? " ok" : state[k] === "bad" ? " bad" : "");
+      $("s-" + k).textContent = state[k] === "ok" ? T[lang].ready + (info[k] ? " · " + info[k] : "") : state[k] === "bad" ? T[lang].fail : T[lang].waking;
+    });
+    var done = ["web", "api", "ai"].filter(function (k) { return state[k] === "ok"; }).length;
+    var elapsed = (Date.now() - started) / 1000;
+    $("bar").style.width = (done === 3 ? 100 : Math.min(92, 8 + done * 25 + elapsed)) + "%";
+    $("ready").style.display = done === 3 ? "block" : "none";
+  }
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error("timeout")); }, ms); })]);
+  }
+  function poll(key, fn) {
+    withTimeout(fn(), 75000).then(function () { state[key] = "ok"; render(); })
+      .catch(function () { state[key] = "bad"; render(); setTimeout(function () { state[key] = "wait"; render(); poll(key, fn); }, 4000); });
+  }
+  poll("web", function () { return fetch(APP + "/api/health", { mode: "no-cors", cache: "no-store" }); });
+  poll("api", function () {
+    return fetch(API + "/api/health", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok || j.db !== "up") throw new Error("not ready");
+      info.api = "DB " + j.db;
+    });
+  });
+  poll("ai", function () {
+    return fetch(API + "/api/assistant/status", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      info.ai = j.engine === "gemini" ? "Gemini" : j.engine || "";
+    });
+  });
+  setInterval(render, 1000);
+  applyLang(lang);
+})();
+</script>
+</body>
+</html>
