@@ -45,3 +45,15 @@ test("inside the Android app the download button is hidden", async ({ browser })
   await expect(page.getByRole("link", { name: "Download for Android" })).toHaveCount(0);
   await ctx.close();
 });
+
+test("home page has the how-to-use video", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "কীভাবে ব্যবহার করবেন" })).toBeVisible();
+  const video = page.locator("video[aria-label='স্কুল ERP ব্যবহারের ভিডিও নির্দেশিকা']");
+  await expect(video).toHaveAttribute("poster", "/videos/tutorial-poster.jpg");
+  await expect(video.locator("source")).toHaveAttribute("src", "/videos/tutorial.mp4");
+  const r = await request.get("/videos/tutorial.mp4", { headers: { Range: "bytes=0-15" } });
+  expect([200, 206]).toContain(r.status());
+  expect(r.headers()["content-type"]).toBe("video/mp4");
+  expect((await r.body()).subarray(4, 8).toString()).toBe("ftyp"); // an MP4 file
+});
