@@ -25,6 +25,9 @@ Signed in, the same widget sits in every dashboard (`src/app/dashboard/layout.ts
 `src/components/assistant/config.ts`). Guardians get a child picker (the backend re-checks ownership). Students and
 guardians see their handed-over questions and replies on `/dashboard/{student|guardian}/support`.
 
+Staff get an inbox of handed-over questions on `/dashboard/{admin|headmaster|teacher|accounts}/support`
+(headmaster/admin: all, accountant: fee questions, class teacher: own sections) with reply and close.
+
 Live smoke tests: `npx playwright test -c playwright.live.config.ts` (env `LIVE_URL`, optional `LIVE_PASSWORD`).
 
 ## Workflow

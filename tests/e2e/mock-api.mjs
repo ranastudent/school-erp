@@ -50,6 +50,15 @@ function reply(text, topic, extra = {}) {
 // Small keyword stand-in for the backend assistant.
 function assistantReply(message, s, studentId) {
   const t = message.toLowerCase();
+  if (s && s.role === "TEACHER" && /ক্লাস/.test(t))
+    return reply("আজ আপনার ২টি ক্লাস; প্রথমটি ০৯:০০-এ Class 9-A।", "routine", {
+      cards: [{ type: "table", title: "আমার ক্লাস — আজ", rows: [["০৯:০০–০৯:৪৫", "Class 9-A · বাংলা"], ["১০:০০–১০:৪৫", "Class 8-A · বাংলা"]] }],
+    });
+  if (s && (s.role === "HEADMASTER" || s.role === "SUPER_ADMIN") && /অনুমোদন/.test(t))
+    return reply("অনুমোদন বাকি: ১টি ছুটি, ০টি মওকুফ, ০টি ফলাফল প্রকাশ।", "approvals", {
+      cards: [{ type: "list", title: "অনুমোদনের অপেক্ষায়", items: ["ছুটি: নাসরিন আক্তার (শিক্ষক), ১২–১৩ জানুয়ারি ২০২৭"] }],
+    });
+  if (s && s.role === "ACCOUNTANT" && /আদায়/.test(t)) return reply("আজ আদায় ১,২০০ টাকা, এ মাসে ৫,৪০০ টাকা। মোট বকেয়া ৯৫০ টাকা।", "collection");
   if (s && (s.role === "STUDENT" || s.role === "GUARDIAN")) {
     if (/বকেয়া|bokeya|due/.test(t)) {
       const kids = s.role === "GUARDIAN" ? (studentId === "c2" ? ["ফারিহা ইসলাম"] : studentId === "c1" ? ["তানভীর আহমেদ"] : ["তানভীর আহমেদ", "ফারিহা ইসলাম"]) : [null];
@@ -133,6 +142,34 @@ http
       const s = await session(req);
       if (!s) return send(res, 401, { error: "unauthenticated" });
       return send(res, 200, { items: TICKETS.filter((t) => t.userId === s.uid).map(({ userId, ...t }) => t) });
+    }
+    if (url.pathname === "/api/assistant/tickets" && req.method === "GET") {
+      const s = await session(req);
+      if (!s) return send(res, 401, { error: "unauthenticated" });
+      const scope = { SUPER_ADMIN: () => true, HEADMASTER: () => true, ACCOUNTANT: (t) => t.category === "FEES", TEACHER: s.classTeacher ? () => true : null }[s.role];
+      if (!scope) return send(res, 403, { error: "forbidden" });
+      const names = { "u-g1": ["আবুল কালাম", "GUARDIAN"], "u-s1": ["তানভীর আহমেদ", "STUDENT"] };
+      return send(res, 200, {
+        items: TICKETS.filter(scope).map(({ userId, ...t }) => ({
+          ...t, askedBy: { name: names[userId]?.[0] ?? "", role: names[userId]?.[1] ?? "" }, student: t.studentId === "c1" ? "তানভীর আহমেদ (S2027001)" : null,
+        })),
+      });
+    }
+    const tm = url.pathname.match(/^\/api\/assistant\/tickets\/([\w-]+)\/(reply|close)$/);
+    if (tm && req.method === "POST") {
+      const s = await session(req);
+      if (!s) return send(res, 401, { error: "unauthenticated" });
+      if (!["SUPER_ADMIN", "HEADMASTER", "ACCOUNTANT", "TEACHER"].includes(s.role)) return send(res, 403, { error: "forbidden" });
+      const t = TICKETS.find((x) => x.id === tm[1]);
+      if (!t) return send(res, 404, { error: "ticket_not_found" });
+      if (tm[2] === "close") t.status = "CLOSED";
+      else {
+        const { reply } = JSON.parse(raw || "{}");
+        if (!reply || String(reply).trim().length < 2) return send(res, 400, { error: "invalid_input" });
+        Object.assign(t, { reply, status: "ANSWERED", repliedAt: new Date().toISOString() });
+      }
+      const { userId, ...view } = t;
+      return send(res, 200, { ticket: view });
     }
     if (url.pathname === "/api/assistant/tickets" && req.method === "POST") {
       const s = await session(req);

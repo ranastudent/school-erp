@@ -49,3 +49,8 @@ export const TICKET_CATEGORY_BN: Record<SupportTicket["category"], string> = {
   ATTENDANCE: "হাজিরা",
   LEAVE: "ছুটি",
 };
+
+export type InboxTicket = SupportTicket & {
+  askedBy: { name: string; role: string };
+  student: string | null;
+};
