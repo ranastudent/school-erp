@@ -3,6 +3,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { apiBase } from "@/lib/api";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
+import { LANG_COOKIE, toLang } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +25,16 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ action: st
   if (route.auth === "required" && !signedIn) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   const path = route.auth === "optional" && !signedIn ? route.publicPath! : route.path;
 
-  const body = await req.text();
+  let body = await req.text();
   if (body.length > 20_000) return NextResponse.json({ error: "too_large" }, { status: 413 });
+  // The assistant answers in the language the visitor reads the site in.
+  if (action === "chat") {
+    try {
+      body = JSON.stringify({ ...JSON.parse(body), lang: toLang(req.cookies.get(LANG_COOKIE)?.value) });
+    } catch {
+      /* not JSON: the API answers 400 */
+    }
+  }
   const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
   if (signedIn && token) headers.Authorization = `Bearer ${token}`;
   const fwd = req.headers.get("x-forwarded-for");

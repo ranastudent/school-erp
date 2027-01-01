@@ -88,3 +88,12 @@ test("with no choice saved, the theme follows the device", async ({ page }) => {
   await page.goto("/login");
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
+
+test("in English the assistant is asked for English answers", async ({ page, context }) => {
+  await context.addCookies([{ name: "erp_lang", value: "en", url: "http://localhost:3100" }]);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open support chat" }).click();
+  await page.getByPlaceholder("Type a question…").fill("hello");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(page.getByTestId("chat-messages")).toContainText("English answer to: hello");
+});

@@ -154,13 +154,15 @@ http
 
     // ---- AI support assistant (mirrors school-erp-backend /api/assistant) ----
     if (url.pathname === "/api/assistant/public/chat" && req.method === "POST") {
-      const { message = "" } = JSON.parse(raw || "{}");
+      const { message = "", lang } = JSON.parse(raw || "{}");
+      if (lang === "en") return send(res, 200, { reply: reply(`English answer to: ${message}`, "unknown") });
       return send(res, 200, { reply: assistantReply(String(message), null) });
     }
     if (url.pathname === "/api/assistant/chat" && req.method === "POST") {
       const s = await session(req);
       if (!s) return send(res, 401, { error: "unauthenticated" });
-      const { message = "", studentId } = JSON.parse(raw || "{}");
+      const { message = "", studentId, lang } = JSON.parse(raw || "{}");
+      if (lang === "en") return send(res, 200, { reply: reply(`English answer to: ${message}`, "unknown") });
       return send(res, 200, { reply: assistantReply(String(message), s, studentId) });
     }
     if (url.pathname === "/api/assistant/tickets/mine" && req.method === "GET") {
