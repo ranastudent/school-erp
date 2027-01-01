@@ -13,11 +13,11 @@ export default async function StudentHome() {
       <PageTitle sub={x.sub}>{x.title}</PageTitle>
       <Card title={x.profile}>
         <dl className="grid grid-cols-2 gap-2 text-sm" data-testid="student-profile">
-          <dt className="text-slate-500">{x.studentNo}</dt><dd>{d.studentNo}</dd>
-          <dt className="text-slate-500">{x.cls}</dt><dd>{d.className ? `${d.className} — ${d.section}` : "—"}</dd>
-          <dt className="text-slate-500">{x.roll}</dt><dd>{d.roll ?? "—"}</dd>
-          <dt className="text-slate-500">{x.year}</dt><dd>{d.academicYear ?? "—"}</dd>
-          <dt className="text-slate-500">{x.guardian}</dt><dd>{d.guardian ?? "—"}</dd>
+          <dt className="text-muted">{x.studentNo}</dt><dd>{d.studentNo}</dd>
+          <dt className="text-muted">{x.cls}</dt><dd>{d.className ? `${d.className} — ${d.section}` : "—"}</dd>
+          <dt className="text-muted">{x.roll}</dt><dd>{d.roll ?? "—"}</dd>
+          <dt className="text-muted">{x.year}</dt><dd>{d.academicYear ?? "—"}</dd>
+          <dt className="text-muted">{x.guardian}</dt><dd>{d.guardian ?? "—"}</dd>
         </dl>
       </Card>
     </>

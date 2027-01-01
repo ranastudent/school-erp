@@ -8,13 +8,13 @@ export async function TutorialVideo() {
   const { lang, t } = await getT();
   return (
     <section aria-labelledby="tutorial-title" className="mx-auto max-w-6xl px-4 pb-16">
-      <h2 id="tutorial-title" className="text-2xl font-semibold text-slate-900">
+      <h2 id="tutorial-title" className="text-2xl font-semibold text-ink">
         {t.tutorial.title}
       </h2>
-      <p className="mt-1 text-sm text-slate-600">{t.tutorial.sub}</p>
+      <p className="mt-1 text-sm text-muted">{t.tutorial.sub}</p>
       <div className="mt-4 grid gap-6 md:grid-cols-3">
         <TutorialPlayer initial={lang} />
-        <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700">
+        <ol className="list-decimal space-y-2 pl-5 text-sm text-ink-soft">
           {t.tutorial.steps.map((s) => (
             <li key={s}>{s}</li>
           ))}

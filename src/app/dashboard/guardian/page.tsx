@@ -14,7 +14,7 @@ export default async function GuardianHome() {
       <div className="grid gap-4 md:grid-cols-2" data-testid="children">
         {d.children.map((c) => (
           <Card key={c.id} title={c.name}>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted">
               {c.className ? g.enrolment(c.className, c.section ?? "", c.roll ?? "") : g.noEnrolment}
             </p>
           </Card>

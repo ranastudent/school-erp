@@ -65,7 +65,7 @@ export function ChatWidget({
         type="button"
         aria-label={open ? c.closeChat : c.open}
         onClick={() => setOpen(!open)}
-        className="fixed bottom-5 right-5 z-40 rounded-full bg-blue-700 px-5 py-3 text-sm font-medium text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-800"
+        className="fixed bottom-5 right-5 z-40 rounded-full bg-primary px-5 py-3 text-sm font-medium text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-primary-hover"
       >
         {open ? c.closeText : c.openText}
       </button>
@@ -73,14 +73,14 @@ export function ChatWidget({
         <section
           role="dialog"
           aria-label={c.dialog}
-          className="fixed bottom-20 right-5 z-40 flex h-[32rem] max-h-[80vh] w-[22rem] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl border bg-white text-slate-900 shadow-2xl"
+          className="fixed bottom-20 right-5 z-40 flex h-[32rem] max-h-[80vh] w-[22rem] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-xl border bg-surface text-ink shadow-2xl"
         >
-          <header className="border-b bg-blue-700 px-4 py-3 text-white">
+          <header className="border-b bg-primary px-4 py-3 text-white">
             <div className="font-semibold">{c.title}</div>
-            <div className="text-xs text-blue-100">{c.subtitle}</div>
+            <div className="text-xs text-on-primary/80">{c.subtitle}</div>
           </header>
           {kids && kids.length > 1 && (
-            <label className="flex items-center gap-2 border-b px-4 py-2 text-xs text-slate-600">
+            <label className="flex items-center gap-2 border-b px-4 py-2 text-xs text-muted">
               {c.child}
               <select
                 aria-label={c.whichChild}
@@ -104,17 +104,17 @@ export function ChatWidget({
                 <Bubble role={m.role}>{m.text}</Bubble>
                 {m.reply?.cards.map((c, j) => <CardView key={j} card={c} />)}
                 {m.reply && m.reply.sources.length > 0 && (
-                  <p className="mt-1 text-xs text-slate-500">{c.sources}{m.reply.sources.map((s) => s.label).join(", ")}</p>
+                  <p className="mt-1 text-xs text-muted">{c.sources}{m.reply.sources.map((s) => s.label).join(", ")}</p>
                 )}
               </div>
             ))}
-            {busy && <p className="text-xs text-slate-500">{c.typing}</p>}
+            {busy && <p className="text-xs text-muted">{c.typing}</p>}
             <div ref={end} />
           </div>
           {lastSuggestions.length > 0 && (
             <div className="flex flex-wrap gap-1 border-t px-3 py-2">
               {lastSuggestions.slice(0, 4).map((s) => (
-                <button key={s} type="button" onClick={() => send(s)} className="rounded-full border px-2 py-1 text-xs hover:bg-slate-100">
+                <button key={s} type="button" onClick={() => send(s)} className="rounded-full border px-2 py-1 text-xs hover:bg-subtle">
                   {s}
                 </button>
               ))}
@@ -138,7 +138,7 @@ export function ChatWidget({
               placeholder={c.placeholder}
               className="flex-1 rounded-md border px-3 py-2 text-sm"
             />
-            <button disabled={busy || !text.trim()} className="rounded-md bg-blue-700 px-3 py-2 text-sm text-white disabled:opacity-50">
+            <button disabled={busy || !text.trim()} className="rounded-md bg-primary px-3 py-2 text-sm text-white disabled:opacity-50">
               {c.send}
             </button>
           </form>
@@ -153,7 +153,7 @@ function Bubble({ role, children }: { role: "user" | "assistant"; children: Reac
     <div className={role === "user" ? "flex justify-end" : "flex justify-start"}>
       <p
         data-role={role}
-        className={`max-w-[85%] whitespace-pre-line rounded-lg px-3 py-2 ${role === "user" ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-900"}`}
+        className={`max-w-[85%] whitespace-pre-line rounded-lg px-3 py-2 ${role === "user" ? "bg-primary text-white" : "bg-subtle text-ink"}`}
       >
         {children}
       </p>
@@ -166,12 +166,12 @@ function CardView({ card }: { card: AssistantCard }) {
     case "table":
       return (
         <div className="mt-2 rounded-md border">
-          <div className="border-b bg-slate-50 px-3 py-1 text-xs font-semibold">{card.title}</div>
+          <div className="border-b bg-subtle px-3 py-1 text-xs font-semibold">{card.title}</div>
           <table className="w-full text-xs">
             <tbody>
               {card.rows.map(([k, v], i) => (
                 <tr key={i} className="border-b last:border-0">
-                  <th className="w-1/3 px-3 py-1 text-left font-normal text-slate-500">{k}</th>
+                  <th className="w-1/3 px-3 py-1 text-left font-normal text-muted">{k}</th>
                   <td className="px-3 py-1">{v}</td>
                 </tr>
               ))}
@@ -182,7 +182,7 @@ function CardView({ card }: { card: AssistantCard }) {
     case "list":
       return (
         <div className="mt-2 rounded-md border">
-          <div className="border-b bg-slate-50 px-3 py-1 text-xs font-semibold">{card.title}</div>
+          <div className="border-b bg-subtle px-3 py-1 text-xs font-semibold">{card.title}</div>
           <ul className="list-disc space-y-1 py-2 pl-7 pr-3 text-xs">
             {card.items.map((x, i) => (
               <li key={i}>{x}</li>
@@ -192,7 +192,7 @@ function CardView({ card }: { card: AssistantCard }) {
       );
     case "link":
       return (
-        <a href={card.href} className="mt-2 inline-block text-xs text-blue-700 underline">
+        <a href={card.href} className="mt-2 inline-block text-xs text-link underline">
           {card.label}
         </a>
       );
@@ -241,7 +241,7 @@ function InquiryForm({ prefill }: { prefill: { subject: string; message: string 
       <input name="phone" aria-label={q.phone} placeholder={q.phone} required className={input} />
       <textarea name="message" aria-label={q.question} defaultValue={prefill.message} required minLength={5} className={input} />
       {state === "error" && <p className="text-xs text-red-600">{error}</p>}
-      <button disabled={state === "sending"} className="rounded bg-blue-700 px-3 py-1 text-xs text-white">
+      <button disabled={state === "sending"} className="rounded bg-primary px-3 py-1 text-xs text-white">
         {q.submit}
       </button>
     </form>
@@ -271,7 +271,7 @@ function TicketForm({ prefill }: { prefill: { subject: string; message: string; 
     >
       <textarea name="message" aria-label={tc.inquiry.question} defaultValue={prefill.message} required minLength={3} className={input} />
       {state === "error" && <p className="text-xs text-red-600">{tc.ticket.error}</p>}
-      <button disabled={state === "sending"} className="rounded bg-blue-700 px-3 py-1 text-xs text-white">
+      <button disabled={state === "sending"} className="rounded bg-primary px-3 py-1 text-xs text-white">
         {tc.ticket.submit}
       </button>
     </form>
@@ -319,7 +319,7 @@ function LeaveForm({ prefill }: { prefill: { fromDate: string; toDate: string; s
       </div>
       <textarea name="reason" aria-label={l.reason} defaultValue={prefill.reason} required minLength={3} className={input} />
       {state === "error" && <p className="text-xs text-red-600">{error}</p>}
-      <button disabled={state === "sending"} className="rounded bg-blue-700 px-3 py-1 text-xs text-white">
+      <button disabled={state === "sending"} className="rounded bg-primary px-3 py-1 text-xs text-white">
         {l.submit}
       </button>
     </form>

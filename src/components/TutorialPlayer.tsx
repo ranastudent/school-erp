@@ -39,8 +39,8 @@ export function TutorialPlayer({ initial }: { initial: Lang }) {
   return (
     <div className="md:col-span-2">
       <div role="group" aria-label={t.audio} className="mb-2 flex items-center gap-2 text-sm">
-        <span className="text-slate-600">{t.audio}:</span>
-        <div className="inline-flex rounded-full border border-slate-200 bg-slate-100 p-0.5">
+        <span className="text-muted">{t.audio}:</span>
+        <div className="inline-flex rounded-full border border-line bg-subtle p-0.5">
           {(Object.keys(NAMES) as Lang[]).map((l) => (
             <button
               key={l}
@@ -48,7 +48,7 @@ export function TutorialPlayer({ initial }: { initial: Lang }) {
               aria-pressed={lang === l}
               onClick={() => choose(l)}
               className={`rounded-full px-3 py-1 font-medium transition-colors ${
-                lang === l ? "bg-blue-600 text-white shadow-sm" : "text-slate-700 hover:text-slate-900"
+                lang === l ? "bg-primary text-white shadow-sm" : "text-ink-soft hover:text-ink"
               }`}
             >
               🔊 {NAMES[l]}
@@ -65,7 +65,7 @@ export function TutorialPlayer({ initial }: { initial: Lang }) {
         poster={tutorialPoster(lang)}
         src={tutorialSrc(lang)}
         aria-label={t.video}
-        className="w-full rounded-xl border bg-gray-900 shadow-sm"
+        className="w-full rounded-xl border bg-[#06201b] shadow-sm"
       >
         {t.noVideo} <a href={tutorialSrc(lang)}>{t.download}</a>
       </video>

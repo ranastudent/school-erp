@@ -26,11 +26,11 @@ export function LanguageSwitch() {
     <div
       role="group"
       aria-label={t.prefs.language}
-      className={`relative inline-flex rounded-full border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold ${pending ? "opacity-70" : ""}`}
+      className={`relative inline-flex rounded-full border border-line bg-subtle p-0.5 text-xs font-semibold ${pending ? "opacity-70" : ""}`}
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-y-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow transition-transform duration-300 ease-out ${lang === "en" ? "translate-x-full" : "translate-x-0"}`}
+        className={`absolute inset-y-0.5 w-[calc(50%-2px)] rounded-full bg-surface shadow transition-transform duration-300 ease-out ${lang === "en" ? "translate-x-full" : "translate-x-0"}`}
       />
       {(["bn", "en"] as const).map((l) => (
         <button
@@ -39,7 +39,7 @@ export function LanguageSwitch() {
           lang={l}
           aria-pressed={lang === l}
           onClick={() => pick(l)}
-          className={`relative z-10 w-10 rounded-full py-1 transition-colors ${lang === l ? "text-blue-700" : "text-slate-500 hover:text-slate-800"}`}
+          className={`relative z-10 w-10 rounded-full py-1 transition-colors ${lang === l ? "text-link" : "text-muted hover:text-ink"}`}
         >
           {l === "bn" ? "বাং" : "EN"}
         </button>
@@ -70,7 +70,7 @@ export function ThemeSwitch() {
       aria-label={label}
       title={label}
       data-testid="theme-toggle"
-      className="group relative grid h-8 w-8 place-items-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 text-slate-700 transition hover:scale-105 hover:border-blue-300 active:scale-95"
+      className="group relative grid h-8 w-8 place-items-center overflow-hidden rounded-full border border-line bg-subtle text-ink-soft transition hover:scale-105 hover:border-primary/50 active:scale-95"
     >
       {/* The icon follows the "dark" class (CSS), so the first paint is already right. */}
       {/* sun */}
@@ -90,7 +90,7 @@ export function ThemeSwitch() {
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className="absolute h-4 w-4 translate-y-6 -rotate-90 text-indigo-300 opacity-0 transition-all duration-500 dark:translate-y-0 dark:rotate-0 dark:opacity-100"
+        className="absolute h-4 w-4 translate-y-6 -rotate-90 text-accent opacity-0 transition-all duration-500 dark:translate-y-0 dark:rotate-0 dark:opacity-100"
         fill="currentColor"
       >
         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />

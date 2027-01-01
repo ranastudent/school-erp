@@ -13,13 +13,13 @@ export async function MyTickets() {
       <PageTitle sub={t.tickets.mineSub}>{t.tickets.mineTitle}</PageTitle>
       {items.length === 0 ? (
         <Card title={t.tickets.none}>
-          <p className="text-sm text-slate-600">{t.tickets.mineEmpty}</p>
+          <p className="text-sm text-muted">{t.tickets.mineEmpty}</p>
         </Card>
       ) : (
         <ul data-testid="my-tickets" className="space-y-3">
           {items.map((tk) => (
-            <li key={tk.id} className="rounded-lg border bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <li key={tk.id} className="rounded-lg border bg-surface p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                 <span>
                   {dateText(lang, tk.createdAt)} · {t.tickets.category[tk.category]}
                 </span>
@@ -27,7 +27,7 @@ export async function MyTickets() {
                   {t.tickets.status[tk.status]}
                 </span>
               </div>
-              <p className="mt-2 whitespace-pre-line text-sm text-slate-900">{tk.message}</p>
+              <p className="mt-2 whitespace-pre-line text-sm text-ink">{tk.message}</p>
               {tk.reply && (
                 <div className="mt-3 rounded-md bg-green-50 p-3 text-sm text-green-900">
                   <span className="font-medium">{t.tickets.answer}</span>

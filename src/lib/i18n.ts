@@ -58,6 +58,15 @@ const bn = {
     greeting: (school: string) =>
       `আসসালামু আলাইকুম! আমি ${school}-এর সহায়ক। ভর্তি, বেতন, ছুটি, পরীক্ষা, নোটিশ বা যোগাযোগ নিয়ে জিজ্ঞেস করুন।`,
     suggestions: ["ভর্তির তথ্য", "মাসিক বেতন কত?", "পরবর্তী ছুটি কবে?", "যোগাযোগের ঠিকানা"],
+    badge: "স্কুল ম্যানেজমেন্ট ইআরপি",
+    heroCta: "প্রতিটি রোল ঘুরে দেখুন",
+    featuresTitle: "এক প্ল্যাটফর্মে পুরো স্কুল",
+    features: [
+      { icon: "👥", title: "প্রতিটি ভূমিকার আলাদা প্যানেল", body: "প্রধান শিক্ষক, শিক্ষক, হিসাব শাখা, শিক্ষার্থী ও অভিভাবক — প্রত্যেকে শুধু নিজের তথ্য দেখেন।" },
+      { icon: "🔒", title: "বকেয়া থাকলে অটো লক", body: "বেতন বাকি থাকলে অ্যাডমিট কার্ড ও রেজাল্ট বন্ধ থাকে; পরিশোধ হলেই নিজে থেকে খুলে যায়।" },
+      { icon: "🤖", title: "বাংলায় AI সহায়ক", body: "বেতন, হাজিরা, ফলাফল বা ভর্তি নিয়ে প্রশ্ন করুন — উত্তর আসে স্কুলের আসল তথ্য থেকে।" },
+      { icon: "📱", title: "ওয়েব ও অ্যান্ড্রয়েড", body: "বাংলা/ইংরেজি, লাইট/ডার্ক মোড, মোবাইলে ঠিকঠাক — সাথে অ্যান্ড্রয়েড অ্যাপ।" },
+    ],
   },
   tutorial: {
     title: "কীভাবে ব্যবহার করবেন",
@@ -312,6 +321,15 @@ const en: Messages = {
     greeting: (school) =>
       `Hello! I'm the ${school} assistant. Ask me about admission, fees, holidays, exams, notices or how to reach us.`,
     suggestions: ["Admission info", "What is the monthly fee?", "When is the next holiday?", "Contact address"],
+    badge: "School management ERP",
+    heroCta: "Explore every role",
+    featuresTitle: "The whole school on one platform",
+    features: [
+      { icon: "👥", title: "A panel for every role", body: "Headmaster, teachers, accounts, students and guardians — each sees only what is theirs." },
+      { icon: "🔒", title: "Automatic dues lock", body: "Unpaid fees hide the admit card and result; they unlock by themselves once paid." },
+      { icon: "🤖", title: "AI assistant in Bangla", body: "Ask about fees, attendance, results or admission — answers come from the school's live data." },
+      { icon: "📱", title: "Web and Android", body: "Bangla/English, light/dark mode, mobile-friendly — plus an Android app." },
+    ],
   },
   tutorial: {
     title: "How to use",

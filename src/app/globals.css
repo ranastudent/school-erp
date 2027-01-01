@@ -3,58 +3,108 @@
 /* Dark theme = the "dark" class on <html> (set before paint, see app/layout.tsx). */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---- Theme: "Bottle green & marigold" ----
+   Light: warm ivory paper, deep bottle-green ink and buttons, marigold highlights.
+   Dark:  deep ink-green night, mint-green actions, the same marigold glow.
+   Use the semantic classes (bg-canvas, bg-surface, bg-subtle, border-line, text-ink, text-ink-soft,
+   text-muted, bg-primary, text-on-primary, text-link, bg-primary-soft, bg-accent, text-on-accent,
+   text-accent-text, bg-accent-soft) instead of raw Tailwind colours. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --surface: #ffffff;
+  --canvas: #fbf7ee;
+  --surface: #fffdf8;
+  --subtle: #f3ecdd;
+  --line: #e4d8c1;
+  --ink: #12302a;
+  --ink-soft: #2c4a43;
+  --muted: #566b64;
+  --primary: #0f5c4d;
+  --primary-hover: #0a4a3e;
+  --on-primary: #ffffff;
+  --primary-soft: #e0eee7;
+  --link: #0d6b58;
+  --accent: #e9a23b;
+  --on-accent: #2b1a00;
+  --accent-text: #8a5400;
+  --accent-soft: #fbeacb;
+  --ring: #e9a23b;
+  --background: var(--canvas);
+  --foreground: var(--ink);
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0a1916;
+  --surface: #10231f;
+  --subtle: #0d1e1a;
+  --line: #22403a;
+  --ink: #e8f2ee;
+  --ink-soft: #c5d8d1;
+  --muted: #93aca4;
+  --primary: #4cc29a;
+  --primary-hover: #6fd4b1;
+  --on-primary: #05231b;
+  --primary-soft: #143a31;
+  --link: #7fe0c2;
+  --accent: #f2b54b;
+  --on-accent: #2b1a00;
+  --accent-text: #f6c770;
+  --accent-soft: #3a2d10;
+  --ring: #f2b54b;
+  /* status tints used by badges and notes */
+  --color-amber-50: #352a0e;
+  --color-green-50: #0d2a1f;
+  --color-red-50: #35161a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-link: var(--link);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-/* Night palette: the slate scale is turned around (light text on deep navy), tinted
-   backgrounds become dark tints, and accent text is lifted so it stays readable. */
-.dark {
-  color-scheme: dark;
-  --background: #0b1220;
-  --foreground: #e2e8f0;
-  --surface: #121b2e;
-  --color-slate-50: #0b1220;
-  --color-slate-100: #1a2540;
-  --color-slate-200: #2a3856;
-  --color-slate-300: #3d4d6e;
-  --color-slate-400: #6b7a99;
-  --color-slate-500: #94a3bd;
-  --color-slate-600: #aab6cc;
-  --color-slate-700: #c8d2e3;
-  --color-slate-800: #dde4ef;
-  --color-slate-900: #f1f5fb;
-  --color-amber-50: #33270b;
-  --color-green-50: #0d2a1c;
-  --color-red-50: #35151a;
-  --color-blue-50: #14254a;
-  --color-sky-100: #10203f;
-}
-.dark .bg-white { background-color: var(--surface); }
-.dark .to-white { --tw-gradient-to: var(--background); }
-.dark .text-blue-700 { color: #7fb2ff; }
-.dark .hover\:text-slate-800:hover { color: #f1f5fb; }
 .dark .text-green-700 { color: #5ee29a; }
 .dark .text-green-800, .dark .text-green-900 { color: #b5f5d0; }
 .dark .text-amber-700 { color: #f7c454; }
 .dark .text-amber-900 { color: #fde7a6; }
 .dark .text-red-600 { color: #ff8a8a; }
-.dark .hover\:bg-blue-50:hover { background-color: #1a2f5c; }
 .dark .shadow-sm, .dark .shadow, .dark .shadow-lg, .dark .shadow-2xl { --tw-shadow-color: rgb(0 0 0 / 0.5); }
 
 @layer base {
-  /* Plain `border` follows the text colour; in the dark keep lines subtle. */
-  .dark *, .dark ::before, .dark ::after { border-color: #26324d; }
-  .dark input, .dark textarea, .dark select { background-color: #0e1628; }
+  /* Plain `border` uses the theme line colour in both themes. */
+  *, ::before, ::after { border-color: var(--line); }
+  input, textarea, select { background-color: var(--surface); color: var(--ink); }
+  ::selection { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  a, button { -webkit-tap-highlight-color: transparent; }
+}
+
+/* Subtle decorative backdrop for hero areas: marigold glow + green dots. */
+.hero-glow {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 10%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 60%),
+    var(--canvas);
+}
+.dot-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--primary) 18%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 /* Smooth colour change only while switching theme (not on every hover). */

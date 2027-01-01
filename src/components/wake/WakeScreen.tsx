@@ -55,32 +55,32 @@ export function WakeScreen({ next }: { next: string }) {
   const pct = awake ? 100 : Math.min(95, Math.round((elapsed / EXPECTED) * 90));
 
   return (
-    <main lang="en" className="flex min-h-screen items-center justify-center bg-gradient-to-b from-sky-100 to-white px-4 py-10">
+    <main lang="en" className="flex min-h-screen items-center justify-center bg-gradient-to-b from-primary-soft to-canvas px-4 py-10">
       <div className="w-full max-w-lg text-center">
         <div className="flex justify-center">
           <Bear awake={awake} />
         </div>
-        <h1 data-testid="wake-title" className="mt-4 text-2xl font-semibold text-slate-900">
+        <h1 data-testid="wake-title" className="mt-4 text-2xl font-semibold text-ink">
           {awake ? "Awake! Taking you there…" : "The server is waking up…"}
         </h1>
         {!awake && (
-          <p className="mt-3 text-sm leading-relaxed text-slate-600">
+          <p className="mt-3 text-sm leading-relaxed text-muted">
             This site runs on Render&apos;s free plan, which puts the server to sleep after 15 minutes without visitors. We started
             waking it the moment you arrived — it usually takes about 1 minute, sometimes a little more. The page will open by itself
             as soon as it&apos;s up; no need to refresh.
           </p>
         )}
 
-        <div className="mt-6 rounded-xl border bg-white p-4 shadow-sm">
+        <div className="mt-6 rounded-xl border bg-surface p-4 shadow-sm">
           <div className="flex items-baseline justify-center gap-3">
-            <span data-testid="wake-timer" aria-live="off" className="font-mono text-4xl font-bold tabular-nums text-slate-900">
+            <span data-testid="wake-timer" aria-live="off" className="font-mono text-4xl font-bold tabular-nums text-ink">
               {clock(elapsed)}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted">
               {awake ? "Done" : left > 0 ? `about ${left} s left` : "Almost there…"}
             </span>
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Wake-up progress">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-subtle" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Wake-up progress">
             <div className={`h-full rounded-full transition-all duration-700 ${awake ? "bg-green-500" : "bg-amber-400"}`} style={{ width: `${pct}%` }} />
           </div>
           <ul className="mt-4 space-y-1 text-left text-sm" aria-live="polite">
@@ -94,7 +94,7 @@ export function WakeScreen({ next }: { next: string }) {
             </li>
           </ul>
           {elapsed > 180 && !awake && (
-            <p className="mt-3 text-xs text-slate-500">This is taking longer than usual. We&apos;ll keep trying — or come back in a few minutes.</p>
+            <p className="mt-3 text-xs text-muted">This is taking longer than usual. We&apos;ll keep trying — or come back in a few minutes.</p>
           )}
         </div>
       </div>

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A school building with a flag, white on the brand blue. -->
+<!-- A school building with a flag, white on the brand bottle green. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillColor="#FFFFFF" android:pathData="M54,30 L80,46 L80,50 L28,50 L28,46 Z" />
     <path android:fillColor="#FFFFFF" android:pathData="M32,52 L76,52 L76,76 L32,76 Z" />
-    <path android:fillColor="#1D4ED8" android:pathData="M49,62 L59,62 L59,76 L49,76 Z" />
-    <path android:fillColor="#1D4ED8" android:pathData="M36,57 L44,57 L44,65 L36,65 Z" />
-    <path android:fillColor="#1D4ED8" android:pathData="M64,57 L72,57 L72,65 L64,65 Z" />
+    <path android:fillColor="#0F5C4D" android:pathData="M49,62 L59,62 L59,76 L49,76 Z" />
+    <path android:fillColor="#0F5C4D" android:pathData="M36,57 L44,57 L44,65 L36,65 Z" />
+    <path android:fillColor="#0F5C4D" android:pathData="M64,57 L72,57 L72,65 L64,65 Z" />
     <path android:fillColor="#FFFFFF" android:pathData="M53,20 L55,20 L55,32 L53,32 Z" />
-    <path android:fillColor="#FACC15" android:pathData="M55,20 L65,23 L55,26 Z" />
+    <path android:fillColor="#E9A23B" android:pathData="M55,20 L65,23 L55,26 Z" />
     <path android:fillColor="#FFFFFF" android:pathData="M26,76 L82,76 L82,80 L26,80 Z" />
 </vector>

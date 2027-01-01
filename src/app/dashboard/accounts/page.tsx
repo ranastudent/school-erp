@@ -16,7 +16,7 @@ export default async function AccountsHome() {
       </div>
       <div className="mt-6">
         <Card title={a.fees}>
-          <p className="text-sm text-slate-600">{a.feesSoon}</p>
+          <p className="text-sm text-muted">{a.feesSoon}</p>
         </Card>
       </div>
     </>

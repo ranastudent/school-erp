@@ -16,13 +16,13 @@ export function ReplyForm({ id, canReply }: { id: string; canReply: boolean }) {
           </label>
           <textarea id={`reply-${id}`} name="reply" required minLength={2} maxLength={2000} placeholder={t.tickets.replyPlaceholder} className="w-full rounded border px-3 py-2 text-sm" />
           {state.error && <p className="text-xs text-red-600">{state.error}</p>}
-          <button disabled={pending} className="rounded bg-blue-700 px-3 py-1 text-sm text-white disabled:opacity-50">
+          <button disabled={pending} className="rounded bg-primary px-3 py-1 text-sm text-white disabled:opacity-50">
             {t.tickets.send}
           </button>
         </form>
       )}
       <form action={closeTicket.bind(null, id)}>
-        <button className="rounded border px-3 py-1 text-xs text-slate-600 hover:bg-slate-100">{t.tickets.close}</button>
+        <button className="rounded border px-3 py-1 text-xs text-muted hover:bg-subtle">{t.tickets.close}</button>
       </form>
     </div>
   );

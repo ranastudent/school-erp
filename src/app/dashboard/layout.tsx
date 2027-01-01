@@ -24,28 +24,29 @@ export default async function DashboardLayout({
           .catch(() => [])
       : undefined;
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b bg-white">
+    <div className="min-h-screen bg-canvas">
+      <div className="h-1 bg-gradient-to-r from-primary via-accent to-primary" aria-hidden="true" />
+      <header className="border-b bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link href="/dashboard" className="font-semibold text-slate-900">
+          <Link href="/dashboard" className="font-semibold text-ink">
             {t.dash.brand}
           </Link>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             {SUPPORT_PATH[s.role] && (
-              <Link href={SUPPORT_PATH[s.role]!} className="text-blue-700 hover:underline">
+              <Link href={SUPPORT_PATH[s.role]!} className="text-link hover:underline">
                 {t.dash.support}
               </Link>
             )}
-            <span data-testid="whoami" className="text-slate-700">
+            <span data-testid="whoami" className="text-ink-soft">
               {s.name} ·{" "}
-              <span className="text-slate-500">
+              <span className="text-muted">
                 {t.roles[s.role]}
                 {s.classTeacher ? t.dash.classTeacher : ""}
               </span>
             </span>
             <Prefs />
             <form action={logout}>
-              <button className="rounded-md border px-3 py-1 hover:bg-slate-100">{t.dash.logout}</button>
+              <button className="rounded-md border px-3 py-1 hover:bg-subtle">{t.dash.logout}</button>
             </form>
           </div>
         </div>

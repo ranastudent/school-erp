@@ -19,7 +19,7 @@ export default async function HeadmasterHome() {
       <div className="mt-6">
         <Card title={h.staff}>
           <table className="w-full text-sm">
-            <thead className="text-left text-slate-500">
+            <thead className="text-left text-muted">
               <tr><th className="py-1">{h.name}</th><th>{h.designation}</th><th>{h.qualification}</th><th>{h.classTeacher}</th></tr>
             </thead>
             <tbody>

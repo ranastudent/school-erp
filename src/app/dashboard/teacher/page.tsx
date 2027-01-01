@@ -19,7 +19,7 @@ export default async function TeacherHome() {
                 {s.subject} — {s.className} ({s.section})
               </li>
             ))}
-            {!d.subjects.length && <li className="text-slate-500">{x.none}</li>}
+            {!d.subjects.length && <li className="text-muted">{x.none}</li>}
           </ul>
         </Card>
         {d.classTeacherOf.length > 0 && (
