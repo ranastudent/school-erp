@@ -46,27 +46,58 @@ test("inside the Android app the download button is hidden", async ({ browser })
   await ctx.close();
 });
 
-test("home page has the how-to-use video", async ({ page, request }) => {
+test("home page has the how-to-use video in Bangla and English", async ({ page, request }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "কীভাবে ব্যবহার করবেন" })).toBeVisible();
-  const video = page.locator("video[aria-label='স্কুল ERP ব্যবহারের ভিডিও নির্দেশিকা']");
-  await expect(video).toHaveAttribute("poster", "/videos/tutorial-poster.jpg");
-  await expect(video.locator("source")).toHaveAttribute("src", "/videos/tutorial.mp4");
-  const r = await request.get("/videos/tutorial.mp4", { headers: { Range: "bytes=0-15" } });
-  expect([200, 206]).toContain(r.status());
-  expect(r.headers()["content-type"]).toBe("video/mp4");
-  expect((await r.body()).subarray(4, 8).toString()).toBe("ftyp"); // an MP4 file
+  const video = page.getByTestId("tutorial-video");
+  await expect(video).toHaveAttribute("aria-label", "স্কুল ERP ব্যবহারের ভিডিও নির্দেশিকা");
+  // Starts in the site's language.
+  await expect(video).toHaveAttribute("src", "/videos/tutorial-bn.mp4");
+  await expect(video).toHaveAttribute("poster", "/videos/tutorial-bn-poster.jpg");
+  const voice = page.getByRole("group", { name: "ভিডিওর ভাষা" });
+  await expect(voice.getByRole("button", { name: "🔊 বাংলা" })).toHaveAttribute("aria-pressed", "true");
+  await voice.getByRole("button", { name: "🔊 English" }).click();
+  await expect(video).toHaveAttribute("src", "/videos/tutorial-en.mp4");
+  await expect(voice.getByRole("button", { name: "🔊 English" })).toHaveAttribute("aria-pressed", "true");
+  for (const l of ["bn", "en"]) {
+    const r = await request.get(`/videos/tutorial-${l}.mp4`, { headers: { Range: "bytes=0-15" } });
+    expect([200, 206]).toContain(r.status());
+    expect(r.headers()["content-type"]).toBe("video/mp4");
+    expect((await r.body()).subarray(4, 8).toString()).toBe("ftyp"); // an MP4 file
+  }
+});
+
+test("switching the video language keeps the place in the tour", async ({ page }) => {
+  await page.goto("/");
+  const video = page.getByTestId("tutorial-video");
+  await video.evaluate(async (v: HTMLVideoElement) => {
+    v.muted = true;
+    v.load();
+    await new Promise((ok) => v.addEventListener("loadedmetadata", ok, { once: true }));
+    v.currentTime = 60; // inside the "ask the assistant" part
+  });
+  await page.getByRole("button", { name: "🔊 English" }).click();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(60.3);
+  const at = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
+  expect(at).toBeCloseTo(60.44, 0);
+});
+
+test("in English the video starts in English", async ({ page, context }) => {
+  await context.addCookies([{ name: "erp_lang", value: "en", url: "http://localhost:3100" }]);
+  await page.goto("/");
+  await expect(page.getByTestId("tutorial-video")).toHaveAttribute("src", "/videos/tutorial-en.mp4");
+  await expect(page.getByRole("group", { name: "Video language" }).getByRole("button", { name: "🔊 English" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("language switch turns the site into English and back", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "ERP লগইন" })).toBeVisible();
-  await page.getByRole("button", { name: "EN" }).click();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Welcome to Adarsha High School" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.getByRole("link", { name: "ERP sign in" }).click();
   await expect(page.getByRole("heading", { name: "ERP sign in" })).toBeVisible();
-  await page.getByRole("button", { name: "বাং" }).click();
+  await page.getByRole("button", { name: "বাং", exact: true }).click();
   await expect(page.getByRole("heading", { name: "ERP লগইন" })).toBeVisible();
 });
 

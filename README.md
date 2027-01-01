@@ -56,8 +56,11 @@ choice it follows the device. `globals.css` remaps the slate palette for the nig
 
 ## How-to-use video
 
-The home page shows `public/videos/tutorial.mp4` (poster `tutorial-poster.jpg`): a ~1.5 min screen recording of the
-live site with the demo accounts, captions burned in (Bangla + English). Re-record it when the main screens change.
+The home page shows a ~1.8 min screen recording of the live site with the demo accounts, in two versions:
+`public/videos/tutorial-bn.mp4` and `tutorial-en.mp4` (posters `tutorial-<lang>-poster.jpg`). In each, the site, the
+captions and the voice-over (Gemini text-to-speech) are in that language. The player starts in the site's language;
+"Video language: 🔊 বাংলা | 🔊 English" swaps the file and resumes at the same moment of the tour, using the segment
+start times in `src/lib/tutorial.ts`. Re-record both (and update those times) when the main screens change.
 
 ## Android app
 
