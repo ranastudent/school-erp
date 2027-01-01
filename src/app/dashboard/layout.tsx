@@ -33,6 +33,11 @@ export default async function DashboardLayout({
             {t.dash.brand}
           </Link>
           <div className="flex flex-wrap items-center gap-3 text-sm">
+            {(s.role === "STUDENT" || s.role === "GUARDIAN") && (
+              <Link href="/dashboard/fees" className="font-medium text-link hover:underline">
+                {t.fees.nav}
+              </Link>
+            )}
             {can(s.role, "users.manage") && (
               <Link href="/dashboard/people" className="text-link hover:underline">
                 {t.people.nav}

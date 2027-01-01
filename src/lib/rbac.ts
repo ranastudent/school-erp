@@ -100,6 +100,7 @@ const PATH_ROLES: { prefix: string; roles: AppRole[] }[] = [
   { prefix: "/dashboard/student", roles: ["STUDENT"] },
   { prefix: "/dashboard/guardian", roles: ["GUARDIAN"] },
   { prefix: "/dashboard/people", roles: ["SUPER_ADMIN", "HEADMASTER"] },
+  { prefix: "/dashboard/fees", roles: ["STUDENT", "GUARDIAN"] },
 ];
 
 export function canOpenPath(role: AppRole, path: string): boolean {

@@ -117,6 +117,10 @@ The frontend holds no data and no business rules. It shows what the API returns 
   class list from Excel/CSV** with a row-by-row check before anything is saved, add and deactivate teachers, issue a
   new password, and promote a section into the next academic year in roll order. Every new account gets a one-time
   password, shown once with download and print buttons, and must set its own password at first sign-in.
+- 💳 **Online fee payment** (students and guardians, **ফি ও পেমেন্ট**): every invoice with its due and the admit-card/result
+  lock status, and a pay button that opens **SSLCommerz** (bKash, Nagad, cards, internet banking). The backend records
+  the payment only after SSLCommerz's validation API confirms it, so the dues lock opens right away. Runs in the
+  SSLCommerz **sandbox** (no real money); demo-account payments are undone after 30 minutes.
 - 🔑 **Change password** for every signed-in user.
 - 🎓 **Class-teacher recognition**: a teacher assigned to a section is treated as its class teacher automatically.
 - 🛡️ **Demo mode**: a banner on every dashboard, and risky actions are refused by the server.
@@ -130,6 +134,7 @@ and the assistant already answers from them. The matching screens are being buil
 | --- | --- | :---: | :---: |
 | 1 | Login, roles, dashboards, AI assistant, support inbox | ✅ | ✅ |
 | – | Students, guardians and teachers: add, CSV import, promotion, password reset, first-login password change | ✅ | ✅ |
+| – | Online fee payment (SSLCommerz sandbox) for students and guardians | ✅ | ✅ |
 | 2 | Public website pages: about, teachers, classes, notices, past results, admission, gallery, inquiry form; content management for admins | ✅ | ⏳ |
 | 3 | Class routine, teacher schedule, academic calendar, attendance | ✅ | ⏳ |
 | 4 | Fees: structure, invoices, payments, receipts, waivers, dues | ✅ | ⏳ |
