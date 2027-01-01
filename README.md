@@ -2,215 +2,437 @@
 
 # 🏫 School ERP — Frontend
 
-**স্কুল ম্যানেজমেন্ট ইআরপি** · Public school website, role-based dashboards, AI assistant and Android app
+**স্কুল ম্যানেজমেন্ট ইআরপি** · Public school website, role-based dashboards, an AI assistant and an Android app
 
 [![CI](https://github.com/ranastudent/school-erp-frontend/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/ranastudent/school-erp-frontend/actions/workflows/ci.yml)
+[![Android APK](https://github.com/ranastudent/school-erp-frontend/actions/workflows/android-apk.yml/badge.svg)](https://github.com/ranastudent/school-erp-frontend/actions/workflows/android-apk.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 
+**[🌐 Live website](https://school-erp-frontend-lvyo.onrender.com)** ·
+**[📱 Download the Android app](https://school-erp-frontend-lvyo.onrender.com/downloads/school-erp.apk)** ·
+**[⚙️ Backend repository](https://github.com/ranastudent/school-erp-backend)**
+
+<img src="docs/screenshots/home-dark-en-chat.jpg" alt="Home page in English, dark theme, with the AI assistant answering an admission question" width="860">
+
 </div>
+
+---
+
+## 📑 Contents
+
+- [Live links](#-live-links)
+- [Try the demo](#-try-the-demo)
+- [About the project](#-about-the-project)
+- [Features](#-features)
+- [Screenshots](#-screenshots)
+- [How it works](#%EF%B8%8F-how-it-works)
+- [Design](#-design)
+- [Tech stack](#-tech-stack)
+- [Run it on your computer](#-run-it-on-your-computer)
+- [Testing](#-testing)
+- [Development workflow and deployment](#-development-workflow-and-deployment)
+- [Android app](#-android-app)
+- [Project structure](#-project-structure)
+- [Developer notes](#%EF%B8%8F-developer-notes)
 
 ## 🔗 Live links
 
 | | Link |
 | --- | --- |
-| 🌐 **Website (frontend)** | https://school-erp-frontend-lvyo.onrender.com |
-| ⚙️ **Backend API** | https://school-erp-backend-s5ix.onrender.com ([health](https://school-erp-backend-s5ix.onrender.com/api/health)) |
-| 📱 **Android app (APK)** | [Download school-erp.apk](https://school-erp-frontend-lvyo.onrender.com/downloads/school-erp.apk) · v1.0.0 · Android 8.0+ |
+| 🌐 **Website (this repo)** | https://school-erp-frontend-lvyo.onrender.com · [health](https://school-erp-frontend-lvyo.onrender.com/api/health) |
+| 📱 **Android app (APK)** | [school-erp.apk](https://school-erp-frontend-lvyo.onrender.com/downloads/school-erp.apk) · v1.0.0 · Android 8.0+ · 13 KB |
+| ⚙️ **Backend API** | https://school-erp-backend-s5ix.onrender.com · [health](https://school-erp-backend-s5ix.onrender.com/api/health) |
 | 🧩 **Backend repository** | [ranastudent/school-erp-backend](https://github.com/ranastudent/school-erp-backend) |
 
-> The app runs on Render's free plan. After ~15 idle minutes the server sleeps; the first visit shows a wake-up
-> screen for about a minute while it starts.
+> **Free hosting:** both services run on Render's free plan and sleep after ~15 idle minutes. The first visit
+> shows a wake-up screen (a sleeping bear with an alarm clock) for about a minute, then the page opens by itself.
 
-**Try it:** open the website → **ডেমো দেখুন / Try the demo** → pick a role on the login page. Demo accounts exist
-for every role and are read-mostly (no payments, password changes or website edits).
+## 🎭 Try the demo
 
-## 📖 About
+1. Open the [website](https://school-erp-frontend-lvyo.onrender.com) and press **ডেমো দেখুন / View demo**.
+2. Pick a role on the login page and press **Enter**. No personal details are needed.
 
-School ERP is an education management system for a Bangladeshi school, built so it can later serve colleges and
-universities. One platform covers the public website, day-to-day academics, fees and results. It also enforces
-the school's rules automatically. For example, a student with unpaid dues cannot see their admit card or result
-until the dues are cleared.
+All demo accounts share the password **`demo1234`**:
 
-This repository is the **web frontend and Android app**. Data, business rules and authentication live in the
-[backend API](https://github.com/ranastudent/school-erp-backend).
+| Username | Role | What to look at |
+| --- | --- | --- |
+| `demo.admin` | Super admin | Sees everything |
+| `demo.headmaster` | Headmaster | Approvals, attendance, results, the support inbox |
+| `demo.teacher` | Teacher | Class teacher of Class 8-A; questions from guardians |
+| `demo.accountant` | Accounts | Collections and dues |
+| `demo.student` | Student | Class 8-A, no dues, published result |
+| `demo.guardian` | Guardian | Two children; one has unpaid dues, so that child's result is locked |
+
+Demo accounts can look around and talk to the assistant. Payments, password changes and website edits are turned off.
+
+## 📖 About the project
+
+School ERP is an education management system for a Bangladeshi school, designed so it can later serve colleges and
+universities. One platform covers the public website, daily academics, fees, exams and results. It also enforces the
+school's rules automatically: a student with unpaid dues cannot see their admit card or result until the dues are
+cleared, and no staff member has to remember to lock it.
+
+The system has two parts:
+
+| Part | Repository | Responsibility |
+| --- | --- | --- |
+| **Frontend** | this repo | Website, login, dashboards, AI chat, language and theme, Android app |
+| **Backend** | [school-erp-backend](https://github.com/ranastudent/school-erp-backend) | Database, authentication, permissions, every business rule, the AI assistant's logic |
+
+The frontend holds no data and no business rules. It shows what the API returns and sends what the user does.
 
 ## ✨ Features
 
-### Available now
-- **Public website:** school profile on the home page, available without login.
-- **Secure login:** an httpOnly session cookie, with every role sent to its own dashboard.
-- **Role-based dashboards:**
+### For everyone
+- 🌐 **Public website**: school profile, a how-to-use video and the Android app download, all without login.
+- 🤖 **AI assistant (সহায়ক)**: a chat on every page. It understands Bangla, English and Banglish, and answers from the
+  school's live data: admission, fees, holidays, exams, notices, contact. If it doesn't know, it offers a form that
+  sends the question to the office.
+- 🌗 **Light and dark theme**: switch with ☀️/🌙; the choice is remembered, and with no choice it follows the device.
+- 🔤 **Bangla and English**: switch with **বাং | EN**. Every page, the assistant's answers and the video change language.
+- 🎬 **Video tour**: a 1.8-minute guided tour with a Bangla or English voice-over; switching keeps the place in the video.
+- 📱 **Android app**: the same site as a phone app, with an offline retry page and back-button support.
 
-  | Role | Dashboard |
-  | --- | --- |
-  | Super admin | School overview and users by role |
-  | Headmaster | School totals, and the teachers with their class-teacher duties |
-  | Teacher | Subjects taught and the class they look after |
-  | Accounts | Fee and student summary |
-  | Student | Profile, class, section, roll and guardian |
-  | Guardian | All their children in one place |
-- **Class-teacher recognition:** a teacher assigned to a section is automatically treated as its class teacher.
-- **AI support assistant (সহায়ক):** answers questions in Bangla, English or Banglish from live school data.
-  - **Visitors** use it on the website.
-  - **Students and guardians** can ask about their own dues, attendance and results.
-  - **Questions it cannot answer** go to staff. The staff support inbox sends each question to the right person: headmaster, accounts, or class teacher.
-- **Bangla / English switch and light / dark theme** on every page, remembered per device.
-- **How-to-use video tour** on the home page, with Bangla and English voice-over.
-- **Android app:** a native app that wraps the live site, with offline retry, back-button support, and a
-  "Download for Android" button on the website.
-- **Wake-up screen:** a friendly loading screen while the free-tier API starts.
-- **Demo mode:** one-click demo login for every role, with a banner and safe read-only limits.
+### After login (role-based)
+
+| Role | Dashboard | The assistant can tell them |
+| --- | --- | --- |
+| Super admin | School overview, users by role | Everything the headmaster can see |
+| Headmaster | Students, teachers, sections, class-teacher duties | Pending approvals, today's attendance, collections, dues, new inquiries, open questions |
+| Teacher | Subjects taught, the section they are class teacher of | Today's classes, attendance still to take, marks still to enter, approvals for their section |
+| Accounts | Fee and student summary | Today's and this month's collection, largest dues, pending waivers |
+| Student | Profile, class, section, roll, guardian | Own dues, attendance, routine, exams, admit card, result (locked while dues are unpaid) |
+| Guardian | All their children | The same for each child, plus leave applications for a child |
+
+- 🎫 **Support questions**: anything the assistant can't answer becomes a question for the right person. Fee questions
+  go to accounts, study questions to the class teacher, and the headmaster sees everything. Replies appear on the
+  asker's **Support** page.
+- 🎓 **Class-teacher recognition**: a teacher assigned to a section is treated as its class teacher automatically.
+- 🛡️ **Demo mode**: a banner on every dashboard, and risky actions are refused by the server.
 
 ### Backend ready, screens in progress
-The [backend API](https://github.com/ranastudent/school-erp-backend#endpoints) already provides these. The
-matching pages are being built phase by phase:
+
+The [backend API](https://github.com/ranastudent/school-erp-backend#endpoints) already provides all of these modules,
+and the assistant already answers from them. The matching screens are being built phase by phase.
 
 | Phase | Module | Backend | Frontend screens |
 | --- | --- | :---: | :---: |
-| 1 | Login, roles, dashboards | ✅ | ✅ |
-| 2 | Public website: about, teachers and qualifications, classes, notices, past results, admission, gallery, inquiry form; admin content management | ✅ | ⏳ |
-| 3 | Class routine, teacher schedule, yearly academic calendar, attendance | ✅ | ⏳ |
-| 4 | Fees: fee structure, invoices, payments, receipts, waivers, dues | ✅ | ⏳ |
-| 5 | Exams and results: marks entry → class-teacher verification → headmaster publishes; GPA, admit card, marksheet; **automatic lock while dues are unpaid** | ✅ | ⏳ |
-| 6 | Leave applications with headmaster approval, targeted notices, guardian portal, password change | ✅ | ⏳ |
+| 1 | Login, roles, dashboards, AI assistant, support inbox | ✅ | ✅ |
+| 2 | Public website pages: about, teachers, classes, notices, past results, admission, gallery, inquiry form; content management for admins | ✅ | ⏳ |
+| 3 | Class routine, teacher schedule, academic calendar, attendance | ✅ | ⏳ |
+| 4 | Fees: structure, invoices, payments, receipts, waivers, dues | ✅ | ⏳ |
+| 5 | Exams: marks entry → class-teacher verification → headmaster publishes; GPA, admit card, marksheet, **dues lock** | ✅ | ⏳ |
+| 6 | Leave approval, targeted notices, guardian portal, password change | ✅ | ⏳ |
+
+## 📸 Screenshots
+
+| | |
+| :---: | :---: |
+| <img src="docs/screenshots/home-light-bn.jpg" alt="Home page in Bangla, light theme" width="420"><br>Home page · Bangla · light | <img src="docs/screenshots/login-demo-en.jpg" alt="Login page with demo accounts" width="420"><br>Login with one-click demo accounts |
+| <img src="docs/screenshots/guardian-en-dues.jpg" alt="Guardian dashboard with the assistant showing dues" width="420"><br>Guardian asks "How much is due?" | <img src="docs/screenshots/student-dark-en-result.jpg" alt="Student dashboard, dark theme, with the result" width="420"><br>Student result · dark theme |
+| <img src="docs/screenshots/headmaster-dark-bn-approvals.jpg" alt="Headmaster dashboard in Bangla, dark theme, with pending approvals" width="420"><br>Headmaster: pending approvals · Bangla | <img src="docs/screenshots/wake-en.jpg" alt="Wake-up screen with a sleeping bear" width="420"><br>Wake-up screen while the free server starts |
+
+## ⚙️ How it works
+
+### Architecture
+
+```
+  Browser                    Android app (WebView)
+     │                               │
+     └──────────────┬────────────────┘
+                    ▼
+   ┌──────────────────────────────────────────┐
+   │  Next.js frontend  (this repo, Render)   │
+   │  • server components render every page  │
+   │  • middleware: session + role routing   │
+   │  • /api/assistant/* proxy for the chat  │
+   └──────────────────┬───────────────────────┘
+                      │  server-side fetch, Authorization: Bearer <JWT>
+                      ▼
+   ┌──────────────────────────────────────────┐
+   │  Express API  (school-erp-backend)       │
+   │  auth · RBAC · record-level access ·     │──── Google Gemini (optional, topic only)
+   │  business rules · AI assistant · audit   │
+   └──────────────────┬───────────────────────┘
+                      ▼
+               PostgreSQL (Neon)
+```
+
+### What happens when someone signs in
+
+1. The login form is a **server action**. It posts the username and password to the backend's `POST /api/auth/login`.
+2. The backend checks the password (bcrypt) and returns a signed **JWT** (8 hours) with the user's id and role.
+3. The frontend stores the token in an **httpOnly cookie**, so browser JavaScript can never read it.
+4. On every request `src/middleware.ts` verifies the token with the shared `AUTH_SECRET` and sends each role to its
+   own dashboard (`/dashboard/headmaster`, `/dashboard/guardian`, …). A guardian opening a teacher page is redirected.
+5. Dashboard pages are **server components**: they call the API from the server with the token
+   (`src/lib/api.ts`) and send finished HTML to the browser.
+6. The backend checks every permission again. It decides which records a user may see from the database,
+   never from IDs sent by the browser. A guardian can only ever receive their own children's data.
+
+### How the assistant chat works
+
+```
+ChatWidget (browser) ──▶ /api/assistant/chat (this app) ──adds token + site language──▶ backend /api/assistant/chat
+                                                                                            │
+     cards, suggestions, forms ◀── reply: text + cards + sources ◀── topic (Gemini or rules) → handler reads live data
+```
+
+- The browser talks only to this app's proxy. The proxy adds the session token and the site language (`lang`) on the
+  server, so the token never reaches client code.
+- The backend picks the topic (with Gemini if configured, otherwise a keyword engine), then **code** builds the answer
+  from live data. Personal records are never sent to the AI model.
+- Answers can carry cards: tables, lists, links, and forms (inquiry, support question, leave application). A form is
+  only sent when the user presses its button; the assistant never submits anything by itself.
+
+### The wake-up screen
+
+On free hosting the API sleeps. The middleware pings it (1.5 s) on `/`, `/login` and `/dashboard/*`. If it doesn't
+answer, the visitor sees `/wake`: a sleeping bear, a timer, and the reason. The page polls `GET /api/wake` until both
+the API and the assistant answer, then the bear wakes up and the visitor is taken to the page they asked for. An
+`erp_awake` cookie skips the check for 10 minutes after a successful answer.
+
+## 🎨 Design
+
+- **Bilingual first.** Bangla is the default; English has the same structure. All text lives in `src/lib/i18n.ts`,
+  and the English dictionary is typed to the Bangla one, so a missing translation fails the build. Numbers and dates
+  use Bangla digits in Bangla.
+- **Two themes.** The light theme is white and slate with a blue accent (`blue-600`). The dark theme is deep navy
+  (`#0b1220` background, `#121b2e` cards) with lifted text colours for contrast. It is applied before the first
+  paint, so there is no flash of the wrong theme.
+- **Clear signals.** Amber marks demo mode and warnings, green marks paid and positive states, red marks dues and
+  errors, and blue marks actions.
+- **Accessible.** Every control has a label in the current language, the chat is a labelled dialog, toggle buttons
+  expose `aria-pressed`, and the end-to-end tests find elements by role and name the way a screen reader does.
+- **Responsive.** The layout works from phone width up, which is also what the Android app shows.
 
 ## 🧱 Tech stack
 
 | Layer | Technology |
 | --- | --- |
-| Framework | Next.js 15 (App Router, server components), React 19 |
-| Language / styling | TypeScript 5, Tailwind CSS 4 |
-| Auth | JWT from the backend in an httpOnly cookie, checked in `src/middleware.ts` (`jose`) |
+| Framework | Next.js 15 (App Router, server components, server actions), React 19 |
+| Language and styling | TypeScript 5, Tailwind CSS 4 |
+| Auth | Backend JWT in an httpOnly cookie, verified in `src/middleware.ts` with `jose` |
 | Validation | zod |
-| Testing | Vitest (unit), Playwright (end-to-end, against a mock API or the real backend) |
+| Testing | Vitest (unit), Playwright (end-to-end against a mock API, and live smoke tests) |
 | Android | Native Java WebView shell (`android/`), signed APK built by GitHub Actions |
-| CI/CD | GitHub Actions → Render (auto-deploy) |
+| Hosting and CI/CD | GitHub Actions → Render (auto-deploy from `main`) |
 
-## 🏗️ Architecture
+## 💻 Run it on your computer
 
+You run three things: a PostgreSQL database, the backend API and this frontend.
+
+### Prerequisites
+
+- [Git](https://git-scm.com/)
+- [Node.js 22](https://nodejs.org/) or newer
+- PostgreSQL 15+, either installed locally or through [Docker](https://www.docker.com/)
+
+### 1. Start a database
+
+With Docker:
+
+```bash
+docker run -d --name school-erp-db -e POSTGRES_USER=erp -e POSTGRES_PASSWORD=erp -e POSTGRES_DB=erp -p 5432:5432 postgres:17
 ```
-Browser / Android app
-        │
-        ▼
-Next.js frontend (this repo, Render)  ──server-side fetch + Bearer token──▶  Express API (school-erp-backend, Render)
-                                                                                    │
-                                                                                    ▼
-                                                                          PostgreSQL (Neon)
+
+Without Docker, create a database named `erp` in your local PostgreSQL.
+
+### 2. Start the backend
+
+```bash
+git clone https://github.com/ranastudent/school-erp-backend.git
+cd school-erp-backend
+npm install
+cp .env.example .env
 ```
 
-- The browser never sees the token: pages fetch from the API **on the server** (`src/lib/api.ts`).
-- Middleware only routes users to pages their role can open. The backend enforces every permission again.
+Generate a secret for `AUTH_SECRET`:
 
-## 🚀 Getting started
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
-**Requirements:** Node.js 22, a running [backend](https://github.com/ranastudent/school-erp-backend#run-locally).
+Edit `.env`:
+
+```dotenv
+DATABASE_URL="postgresql://erp:erp@localhost:5432/erp"
+AUTH_SECRET="<the secret you generated>"
+SEED_DEMO_PASSWORD="any-password-for-the-sample-staff-accounts"
+CORS_ORIGINS="http://localhost:3000"
+PORT=4000
+```
+
+Create the tables, load the sample school, and start the API:
+
+```bash
+npx prisma migrate deploy
+npm run db:seed
+npm run dev
+```
+
+Check http://localhost:4000/api/health; it should answer `{"ok":true,"db":"up",...}`.
+
+### 3. Start the frontend
+
+In a second terminal:
 
 ```bash
 git clone https://github.com/ranastudent/school-erp-frontend.git
 cd school-erp-frontend
-cp .env.example .env     # set API_URL and AUTH_SECRET (same value as the backend)
 npm install
-npm run dev              # http://localhost:3000
+cp .env.example .env
 ```
 
-| Variable | Purpose |
-| --- | --- |
-| `API_URL` | Base URL of the backend API, e.g. `http://localhost:4000` |
-| `AUTH_SECRET` | Same secret as the backend; used to verify the session token for routing |
+Edit `.env` (use the **same** `AUTH_SECRET` as the backend):
+
+```dotenv
+API_URL="http://localhost:4000"
+AUTH_SECRET="<the same secret as the backend>"
+```
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000, press **ডেমো দেখুন / View demo**, and sign in with any demo account (password `demo1234`).
+
+### Optional: the AI model
+
+Without a key, the assistant uses its built-in keyword engine, which needs no internet access. For better
+understanding of free-form questions, set `GEMINI_API_KEY` in the **backend** `.env` (a key from
+[Google AI Studio](https://aistudio.google.com/apikey)).
 
 ### Scripts
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` / `npm start` | Production build / server |
-| `npm run lint` · `npm run typecheck` | ESLint · TypeScript |
+| `npm run dev` | Development server on port 3000 |
+| `npm run build` · `npm start` | Production build · production server |
+| `npm run lint` · `npm run typecheck` | ESLint · TypeScript check |
 | `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | End-to-end tests (Playwright) against `tests/e2e/mock-api.mjs` |
-| `E2E_API_URL=http://localhost:4000 npm run test:e2e` | Same e2e suite against a real backend |
+| `npm run test:e2e` | End-to-end tests (Playwright) against the mock API |
 
-## 🔄 Development workflow
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `API_URL` | Base URL of the backend API, e.g. `http://localhost:4000` |
+| `AUTH_SECRET` | Must equal the backend's `AUTH_SECRET`; used to verify the session token for routing |
+
+## 🧪 Testing
+
+| Suite | Where | What it covers |
+| --- | --- | --- |
+| Unit | `tests/unit/` | RBAC rules, session handling, the video time mapping |
+| End-to-end | `tests/e2e/` | Login, every role's dashboard, demo accounts, the assistant, support inbox, wake screen, language and theme switches, the video player |
+| Live smoke | `tests/live/` | The main flows against the deployed site with the demo accounts |
+
+The end-to-end tests run against `tests/e2e/mock-api.mjs`, a small fake of the backend, so they need no database:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+Against a real backend: `E2E_API_URL=http://localhost:4000 npm run test:e2e`.
+Against the live site: `npx playwright test -c playwright.live.config.ts`.
+
+## 🔄 Development workflow and deployment
 
 ```
-push to dev ──▶ GitHub Actions: lint · typecheck · unit · build · e2e ──▶ passes? ──▶ CI fast-forwards main ──▶ Render deploys
+push to dev ──▶ GitHub Actions: lint · typecheck · unit · build · e2e ──▶ all green? ──▶ CI fast-forwards main ──▶ Render deploys
                                                                               └── fails ──▶ main stays unchanged
 ```
 
-Broken code never reaches `main` or the live site. Never push to `main` directly.
+- All work goes to the `dev` branch; nobody pushes to `main`. CI moves `main` only to a commit that passed every
+  check, so broken code never reaches the live site.
+- Render deploys `main` automatically. `GET /api/health` reports the deployed commit and whether the backend and
+  database are up.
+
+## 📱 Android app
+
+**Install:** download [school-erp.apk](https://school-erp-frontend-lvyo.onrender.com/downloads/school-erp.apk) on an
+Android 8.0+ phone, open it, and allow "Install unknown apps" for your browser when asked. It is also linked from the
+website's **Download for Android** button.
+
+**What it is:** a small native Java app (no extra libraries) that opens the live site in a WebView. It adds an offline
+page with retry and back-button history, opens phone and email links in the right apps, and hides the website's
+download button inside the app. Every website update reaches the app immediately.
+
+**Build:** GitHub Actions builds and signs the APK (**Actions → Android APK → Run workflow**), or build it locally with
+JDK 17 and the Android SDK. Details: [`android/README.md`](android/README.md).
 
 ## 📁 Project structure
 
 ```
 src/
-  app/            pages (public site, /login, /dashboard/<role>, /wake) and API routes
-  components/     UI, assistant chat, language/theme switch, tutorial video, wake screen
-  lib/            API client, auth, RBAC, i18n, types
-  middleware.ts   session check and role routing
-android/          native Android app (see android/README.md)
-tests/            unit (Vitest) and e2e (Playwright) tests, mock API
+  app/
+    page.tsx                  home page (public)
+    login/                    login form (server action) and demo accounts
+    dashboard/<role>/         one dashboard per role, plus its Support page
+    wake/                     wake-up screen
+    api/assistant/[action]/   chat proxy (adds token and language on the server)
+    api/health, api/wake      health and wake checks
+  components/
+    assistant/                chat widget, support inbox, question list
+    prefs/                    language and theme switches, i18n provider
+    wake/                     sleeping bear animation
+    TutorialVideo, TutorialPlayer, AndroidDownload
+  lib/                        API client, session, RBAC, i18n dictionary, types
+  middleware.ts               session check, role routing, wake check
+android/                      native Android app
+docs/screenshots/             images used in this README
+tests/                        unit, e2e (with mock API) and live tests
 ```
 
 ## 🛠️ Developer notes
 
-### AI support assistant (সহায়ক)
+<details>
+<summary><b>AI assistant: files and flows</b></summary>
 
-A floating chat (`src/components/assistant/ChatWidget.tsx`) on the public site, later also in every dashboard.
-It posts to this app's own proxy `POST /api/assistant/{chat|inquiry|ticket|leave}` (`src/app/api/assistant/[action]/route.ts`),
-which adds the httpOnly session token server-side and forwards to the backend (`/api/assistant/chat` when signed in,
-`/api/assistant/public/chat` otherwise). Reply/card shapes: `src/lib/assistant.ts`. Forms in the chat (inquiry, ticket,
-leave) are only sent when the user presses the button.
+The floating chat is `src/components/assistant/ChatWidget.tsx`. It posts to this app's proxy
+`POST /api/assistant/{chat|inquiry|ticket|leave}` (`src/app/api/assistant/[action]/route.ts`), which adds the httpOnly
+session token and the `erp_lang` language server-side and forwards to the backend (`/api/assistant/chat` when signed
+in, `/api/assistant/public/chat` otherwise). Reply and card shapes: `src/lib/assistant.ts`.
 
-Signed in, the same widget sits in every dashboard (`src/app/dashboard/layout.tsx`, greetings in
-`src/components/assistant/config.ts`). Guardians get a child picker (the backend re-checks ownership). Students and
-guardians see their handed-over questions and replies on `/dashboard/{student|guardian}/support`.
+In dashboards the widget greets each role (`assistantIntro` in `src/lib/i18n.ts`). Guardians get a child picker (the
+backend re-checks ownership). Students and guardians see their questions and replies on
+`/dashboard/{student|guardian}/support`. Staff get an inbox on `/dashboard/{admin|headmaster|teacher|accounts}/support`
+(headmaster and admin: all; accountant: fee questions; class teacher: own sections) with reply and close.
+</details>
 
-Staff get an inbox of handed-over questions on `/dashboard/{admin|headmaster|teacher|accounts}/support`
-(headmaster/admin: all, accountant: fee questions, class teacher: own sections) with reply and close.
+<details>
+<summary><b>Demo accounts</b></summary>
 
-Live smoke tests: `npx playwright test -c playwright.live.config.ts` (env `LIVE_URL`); signed-in checks use the public demo accounts.
+The login page lists the backend's public demo accounts (`GET /api/public/demo-accounts`) with a one-click button each
+(`src/app/login/DemoAccounts.tsx`). Demo sessions carry `demo: true` and show a banner; the backend refuses risky
+writes for them with `demo_read_only`.
+</details>
 
-### Demo accounts
+<details>
+<summary><b>Language and theme</b></summary>
 
-The login page lists the backend's public demo accounts (`GET /api/public/demo-accounts`): one per role, one shared
-password, a one-click "ঢুকুন" button each (`src/app/login/DemoAccounts.tsx`); the home page links there ("ডেমো দেখুন").
-Demo sessions carry `demo: true` and show a banner in the dashboard; the backend blocks risky writes for them
-(`demo_read_only`).
+`src/components/prefs/Prefs.tsx` renders both switches and stores the choice in the `erp_lang` and `erp_theme`
+cookies (one year). Server components read the language with `getT()` from `src/lib/i18n-server.ts`; client components
+use `useT()`. Dark mode is the `dark` class on `<html>`, set by an inline script before the first paint.
+`globals.css` remaps the slate colour scale for the dark theme, so components need no separate dark styles.
+Data from the API (names, notices) is shown as stored.
+</details>
 
-### Wake screen (free Render API)
+<details>
+<summary><b>How-to-use video</b></summary>
 
-The free API sleeps after ~15 idle minutes. `src/middleware.ts` checks it (1.5 s) on `/`, `/login` and `/dashboard/*`
-unless the `erp_awake` cookie (10 min, refreshed on every page) says it answered recently. If it is asleep the visitor
-goes to `/wake?next=<page>`: a sleeping cartoon bear with a ringing alarm clock, a running timer ("about 1 minute") and
-the reason. `src/components/wake/WakeScreen.tsx` polls `GET /api/wake` (pings `/api/health` and the AI assistant's
-`/api/assistant/status`); when both answer the bear stands up and waves and the visitor is taken to the page with a
-client-side navigation — no reload. The e2e mock has a `/__sleep?ms=` hook to test it.
-
-### Language and theme
-
-Every page has a বাং / EN switch and a light / dark switch (`src/components/prefs/Prefs.tsx`), remembered in the
-`erp_lang` and `erp_theme` cookies. All UI text lives in `src/lib/i18n.ts` (Bangla default, English typed to the same
-shape, so a missing translation fails the typecheck). Data from the API — names, notices, the assistant's answers —
-is shown as the API sends it. Dark mode is the `dark` class on `<html>`, set before the first paint; with no saved
-choice it follows the device. `globals.css` remaps the slate palette for the night theme.
-
-### How-to-use video
-
-The home page shows a ~1.8 min screen recording of the live site with the demo accounts, in two versions:
-`public/videos/tutorial-bn.mp4` and `tutorial-en.mp4` (posters `tutorial-<lang>-poster.jpg`). In each, the site, the
-captions and the voice-over (Gemini text-to-speech) are in that language. The player starts in the site's language;
-"Video language: 🔊 বাংলা | 🔊 English" swaps the file and resumes at the same moment of the tour, using the segment
-start times in `src/lib/tutorial.ts`. Re-record both (and update those times) when the main screens change.
-
-### Android app
-
-`android/` holds a small native Android shell around this site; the signed APK is served from
-`public/downloads/school-erp.apk` and offered on the home page ("Download for Android", hidden inside the app).
-Build steps and signing: `android/README.md`.
-
+`public/videos/tutorial-bn.mp4` and `tutorial-en.mp4` (posters `tutorial-<lang>-poster.jpg`) are screen recordings of
+the live site with the demo accounts. In each, the site, the captions and the voice-over (Gemini text-to-speech) are in
+that language. The player starts in the site's language and switches with **🔊 বাংলা | 🔊 English**, resuming at the
+same moment using the segment start times in `src/lib/tutorial.ts`. Re-record both (and update those times) when the
+main screens change.
+</details>
 
 ## 👤 Author
 
