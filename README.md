@@ -46,6 +46,12 @@ the reason. `src/components/wake/WakeScreen.tsx` polls `GET /api/wake` (pings `/
 `/api/assistant/status`); when both answer the bear stands up and waves and the visitor is taken to the page with a
 client-side navigation — no reload. The e2e mock has a `/__sleep?ms=` hook to test it.
 
+## Android app
+
+`android/` holds a small native Android shell around this site; the signed APK is served from
+`public/downloads/school-erp.apk` and offered on the home page ("Download for Android", hidden inside the app).
+Build steps and signing: `android/README.md`.
+
 ## Workflow
 
 Push to `dev` → GitHub Actions (lint, typecheck, unit, build, e2e) → on success CI fast-forwards

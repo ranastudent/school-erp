@@ -1,0 +1,42 @@
+plugins { id "com.android.application" }
+
+// Release signing comes from the environment (never from the repo):
+// ANDROID_KEYSTORE (path), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS (default "schoolerp").
+def ks = System.getenv("ANDROID_KEYSTORE")
+
+android {
+    namespace "bd.edu.schoolerp"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "bd.edu.schoolerp"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+        // The web app the shell opens; override with -PsiteUrl=https://…
+        buildConfigField "String", "SITE_URL", "\"${project.findProperty("siteUrl") ?: "https://school-erp-frontend-lvyo.onrender.com"}\""
+    }
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: "schoolerp"
+                keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

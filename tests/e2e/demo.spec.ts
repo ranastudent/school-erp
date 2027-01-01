@@ -24,3 +24,24 @@ test("normal users see no demo banner", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard\/student$/);
   await expect(page.getByRole("note")).toHaveCount(0);
 });
+
+test("home page offers the Android app as a download", async ({ page, request }) => {
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "Download for Android" });
+  await expect(link).toHaveAttribute("href", "/downloads/school-erp.apk");
+  const r = await request.get("/downloads/school-erp.apk");
+  expect(r.status()).toBe(200);
+  expect(r.headers()["content-type"]).toBe("application/vnd.android.package-archive");
+  expect(r.headers()["content-disposition"]).toContain("attachment");
+  const body = await r.body();
+  expect(body.subarray(0, 2).toString()).toBe("PK"); // an APK is a zip
+});
+
+test("inside the Android app the download button is hidden", async ({ browser }) => {
+  const ctx = await browser.newContext({ userAgent: "Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile SchoolERPApp/1.0.0" });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "ERP লগইন" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download for Android" })).toHaveCount(0);
+  await ctx.close();
+});
