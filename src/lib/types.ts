@@ -35,3 +35,9 @@ export type StudentDashboard = {
 export type GuardianDashboard = {
   children: { id: string; name: string; className: string | null; section: string | null; roll: number | null }[];
 };
+
+export type DemoAccounts = {
+  enabled: boolean;
+  password: string | null;
+  accounts: { username: string; role: string; label: string; note: string }[];
+};

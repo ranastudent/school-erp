@@ -10,6 +10,7 @@ const ERRORS: Record<string, string> = {
   too_many_requests: "অনেক বেশি প্রশ্ন পাঠানো হয়েছে, কয়েক মিনিট পর আবার চেষ্টা করুন।",
   backend_unreachable: "সার্ভার এখন জেগে উঠছে, একটু পরে আবার পাঠান।",
   unauthenticated: "আবার লগইন করুন।",
+  demo_read_only: "ডেমো অ্যাকাউন্টে এই কাজটি বন্ধ রাখা হয়েছে।",
 };
 
 async function post(action: string, body: unknown) {

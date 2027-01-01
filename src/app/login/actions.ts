@@ -43,6 +43,12 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   redirect(safeNext ?? ROLE_HOME[role]);
 }
 
+/** One-click login from the demo accounts list (the backend only accepts its shared password for demo users). */
+export async function demoLogin(form: FormData): Promise<void> {
+  const r = await login({}, form);
+  if (r.error) redirect("/login?demo=failed#demo");
+}
+
 export async function logout() {
   (await cookies()).delete(SESSION_COOKIE);
   redirect("/login");

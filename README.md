@@ -28,7 +28,14 @@ guardians see their handed-over questions and replies on `/dashboard/{student|gu
 Staff get an inbox of handed-over questions on `/dashboard/{admin|headmaster|teacher|accounts}/support`
 (headmaster/admin: all, accountant: fee questions, class teacher: own sections) with reply and close.
 
-Live smoke tests: `npx playwright test -c playwright.live.config.ts` (env `LIVE_URL`, optional `LIVE_PASSWORD`).
+Live smoke tests: `npx playwright test -c playwright.live.config.ts` (env `LIVE_URL`); signed-in checks use the public demo accounts.
+
+## Demo accounts
+
+The login page lists the backend's public demo accounts (`GET /api/public/demo-accounts`): one per role, one shared
+password, a one-click "ঢুকুন" button each (`src/app/login/DemoAccounts.tsx`); the home page links there ("ডেমো দেখুন").
+Demo sessions carry `demo: true` and show a banner in the dashboard; the backend blocks risky writes for them
+(`demo_read_only`).
 
 ## Workflow
 

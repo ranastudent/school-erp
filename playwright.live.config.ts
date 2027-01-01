@@ -1,5 +1,5 @@
 // Smoke tests against the deployed site: LIVE_URL=https://… npx playwright test -c playwright.live.config.ts
-// Signed-in checks also need LIVE_PASSWORD (the demo password); they are skipped without it.
+// Signed-in checks use the public demo accounts listed on the login page.
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({

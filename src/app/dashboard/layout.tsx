@@ -52,6 +52,11 @@ export default async function DashboardLayout({
           </div>
         </div>
       </header>
+      {s.demo && (
+        <div role="note" className="border-b bg-amber-50 px-4 py-2 text-center text-xs text-amber-900">
+          এটি একটি ডেমো অ্যাকাউন্ট। দেখা ও সহায়কের সাথে কথা বলা যাবে; পাসওয়ার্ড বদল, পেমেন্ট বা ওয়েবসাইট পরিবর্তনের মতো কাজ বন্ধ।
+        </div>
+      )}
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
       <ChatWidget
         greeting={ASSISTANT_INTRO[s.role].greeting}

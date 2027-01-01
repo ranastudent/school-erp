@@ -18,6 +18,11 @@ const USERS = {
   student1: { id: "u-s1", name: "তানভীর আহমেদ", role: "STUDENT" },
   guardian1: { id: "u-g1", name: "আবুল কালাম", role: "GUARDIAN" },
 };
+const DEMO_PASSWORD = "demo1234";
+const DEMO_USERS = {
+  "demo.student": { id: "u-ds", name: "রাহিম হাসান", role: "STUDENT" },
+  "demo.headmaster": { id: "u-dhm", name: "ডেমো প্রধান শিক্ষক", role: "HEADMASTER" },
+};
 const HOME = {
   SUPER_ADMIN: "/dashboard/admin",
   HEADMASTER: "/dashboard/headmaster",
@@ -115,11 +120,22 @@ http
     if (url.pathname === "/api/public/institution")
       return send(res, 200, { institution: { name: "Adarsha High School", nameBn: "আদর্শ উচ্চ বিদ্যালয়" } });
 
+    if (url.pathname === "/api/public/demo-accounts" && req.method === "GET") {
+      return send(res, 200, {
+        enabled: true,
+        password: DEMO_PASSWORD,
+        accounts: [
+          { username: "demo.student", role: "STUDENT", label: "শিক্ষার্থী", note: "৮ম-A, বকেয়া নেই" },
+          { username: "demo.headmaster", role: "HEADMASTER", label: "প্রধান শিক্ষক", note: "অনুমোদন, হাজিরা, ফলাফল" },
+        ],
+      });
+    }
     if (url.pathname === "/api/auth/login" && req.method === "POST") {
       const { username, password } = JSON.parse(raw || "{}");
-      const u = USERS[username];
-      if (!u || password !== PASSWORD) return send(res, 401, { error: "invalid_credentials" });
-      const token = await new SignJWT({ uid: u.id, role: u.role, name: u.name, classTeacher: !!u.classTeacher })
+      const demo = DEMO_USERS[username];
+      const u = demo ?? USERS[username];
+      if (!u || password !== (demo ? DEMO_PASSWORD : PASSWORD)) return send(res, 401, { error: "invalid_credentials" });
+      const token = await new SignJWT({ uid: u.id, role: u.role, name: u.name, classTeacher: !!u.classTeacher, ...(demo ? { demo: true } : {}) })
         .setProtectedHeader({ alg: "HS256" })
         .setIssuedAt()
         .setExpirationTime("8h")
