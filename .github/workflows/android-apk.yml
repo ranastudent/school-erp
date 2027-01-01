@@ -1,0 +1,67 @@
+# Builds the signed Android APK on GitHub (no local Android SDK needed).
+# Run it from the Actions tab ("Android APK" → Run workflow). Needs two repository secrets:
+#   ANDROID_KEYSTORE_BASE64   – base64 of schoolerp.jks
+#   ANDROID_KEYSTORE_PASSWORD – its password
+# The signed APK is attached to the run as the "school-erp-apk" artifact.
+name: Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "versionName (e.g. 1.0.1); empty = keep the one in app/build.gradle"
+        required: false
+      version_code:
+        description: "versionCode (must grow with every release); empty = keep"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Check signing secrets
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PW" ]; then
+            echo "::error::Add the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD repository secrets first (see android/README.md)."
+            exit 1
+          fi
+      - name: Set version
+        if: inputs.version_name != '' || inputs.version_code != ''
+        run: |
+          [ -n "${{ inputs.version_name }}" ] && sed -i -E 's/versionName "[^"]+"/versionName "${{ inputs.version_name }}"/' app/build.gradle
+          [ -n "${{ inputs.version_code }}" ] && sed -i -E 's/versionCode [0-9]+/versionCode ${{ inputs.version_code }}/' app/build.gradle
+          grep -E "versionCode|versionName" app/build.gradle
+      - name: Build signed APK
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/schoolerp.jks"
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ANDROID_KEYSTORE="$RUNNER_TEMP/schoolerp.jks" ./gradlew assembleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/schoolerp.jks"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/school-erp.apk"
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$RUNNER_TEMP/school-erp.apk" | head -3
+          stat -c "size: %s bytes" "$RUNNER_TEMP/school-erp.apk"
+          sha256sum "$RUNNER_TEMP/school-erp.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: school-erp-apk
+          path: ${{ runner.temp }}/school-erp.apk
+          if-no-files-found: error
