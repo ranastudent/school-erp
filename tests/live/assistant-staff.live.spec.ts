@@ -25,7 +25,7 @@ test("accountant and headmaster summaries", async ({ page }) => {
 });
 
 test("guardian question → class teacher reply → guardian sees it", async ({ page }) => {
-  const q = `ক্রীড়া প্রতিযোগিতার তারিখ জানতে চাই ${Date.now()}`;
+  const q = `ইউনিফর্ম সেলাইয়ের দোকানের নাম জানতে চাই ${Date.now()}`;
   await login(page, "demo.guardian");
   await ask(page, q);
   await page.getByRole("form", { name: "শিক্ষক বা অফিসকে জিজ্ঞেস করুন" }).getByRole("button", { name: "প্রশ্ন পাঠান" }).click();
